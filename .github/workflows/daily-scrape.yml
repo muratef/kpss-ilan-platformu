@@ -1,0 +1,31 @@
+name: Günlük KPSS İlan Taraması
+
+on:
+  schedule:
+    # Her gün Türkiye saatiyle 09:00 (06:00 UTC) ve 18:00 (15:00 UTC)
+    - cron: "0 6,15 * * *"
+  workflow_dispatch:
+
+jobs:
+  scrape:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: worker
+
+    steps:
+      - name: Depoyu indir
+        uses: actions/checkout@v4
+
+      - name: uv kur
+        uses: astral-sh/setup-uv@v5
+
+      - name: Python bağımlılıklarını yükle
+        run: uv sync
+
+      - name: Yeni KPSS ilanlarını tara ve Supabase'e kaydet
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: uv run python main.py
