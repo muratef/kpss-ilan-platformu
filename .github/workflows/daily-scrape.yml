@@ -1,9 +1,9 @@
 name: Günlük KPSS İlan Taraması
 
+# NOT: kamuilan.sbb.gov.tr, yurt dışı veri merkezi IP'lerine (GitHub Actions ABD sunucuları)
+# DDoS koruması kapsamında 403 Forbidden döndürdüğü için otomatik cron zamanlayıcısı kapatılmıştır.
+# Günlük güncelleme yerel Windows Görev Zamanlayıcısı (worker/scripts/gorev_kur.ps1) üzerinden çalışır.
 on:
-  schedule:
-    # Her gün Türkiye saatiyle 09:00 (06:00 UTC) ve 18:00 (15:00 UTC)
-    - cron: "0 6,15 * * *"
   workflow_dispatch:
 
 jobs:

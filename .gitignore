@@ -10,6 +10,7 @@ build/
 __pycache__/
 *.py[cod]
 *.egg-info/
+worker/logs/
 
 # Environment Variables
 .env
