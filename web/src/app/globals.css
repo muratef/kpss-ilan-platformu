@@ -5,25 +5,50 @@
   html {
     scroll-behavior: smooth;
     font-family:
-      "Inter",
+      "Plus Jakarta Sans",
       "Segoe UI",
       system-ui,
       -apple-system,
       BlinkMacSystemFont,
       sans-serif;
   }
+
+  /* Tüm tıklanabilir öğelerde kesin el işareti */
+  button:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]),
+  [role="tab"],
+  select:not(:disabled),
+  input[type="checkbox"],
+  input[type="radio"],
+  input[type="range"],
+  a[href] {
+    cursor: pointer;
+  }
+
+  button:disabled {
+    cursor: not-allowed;
+  }
 }
 
 .hero-surface {
   background-image:
-    radial-gradient(at 0% 0%, rgba(79, 70, 229, 0.08) 0px, transparent 52%),
-    radial-gradient(at 100% 0%, rgba(16, 185, 129, 0.06) 0px, transparent 45%);
+    radial-gradient(at 0% 0%, rgba(29, 92, 75, 0.09) 0px, transparent 55%),
+    radial-gradient(at 100% 0%, rgba(200, 100, 50, 0.08) 0px, transparent 50%);
 }
 
 .dark .hero-surface {
   background-image:
-    radial-gradient(at 0% 0%, rgba(99, 102, 241, 0.16) 0px, transparent 52%),
-    radial-gradient(at 100% 0%, rgba(16, 185, 129, 0.1) 0px, transparent 45%);
+    radial-gradient(at 0% 0%, rgba(45, 138, 110, 0.16) 0px, transparent 55%),
+    radial-gradient(at 100% 0%, rgba(217, 119, 69, 0.1) 0px, transparent 48%);
+}
+
+/* KPSS puan kaydırıcısı */
+.puan-slider {
+  accent-color: #1d5c4b;
+}
+
+.dark .puan-slider {
+  accent-color: #3ca384;
 }
 
 .custom-scrollbar::-webkit-scrollbar {
@@ -36,18 +61,18 @@
 }
 
 .custom-scrollbar::-webkit-scrollbar-thumb {
-  background-color: rgba(148, 163, 184, 0.5);
+  background-color: rgba(138, 127, 112, 0.45);
   border-radius: 9999px;
 }
 
 .custom-scrollbar::-webkit-scrollbar-thumb:hover {
-  background-color: rgba(100, 116, 139, 0.7);
+  background-color: rgba(110, 100, 86, 0.7);
 }
 
 .dark .custom-scrollbar::-webkit-scrollbar-thumb {
-  background-color: rgba(71, 85, 105, 0.75);
+  background-color: rgba(82, 96, 89, 0.7);
 }
 
 .dark .custom-scrollbar::-webkit-scrollbar-thumb:hover {
-  background-color: rgba(100, 116, 139, 0.9);
+  background-color: rgba(105, 122, 114, 0.9);
 }

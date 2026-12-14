@@ -87,18 +87,18 @@ export default function TurkiyeHaritasi({ ilanlar, bugun }: TurkiyeHaritasiProps
 
   const ilRengi = (ad: string, sayi: number) => {
     if (seciliIl === ad) {
-      return "fill-emerald-500 stroke-emerald-700 dark:fill-emerald-500 dark:stroke-emerald-300";
+      return "fill-[#C86432] stroke-[#944219] dark:fill-[#E07A47] dark:stroke-[#FAD4BE]";
     }
     if (sayi >= 4) {
-      return "fill-indigo-600 hover:fill-indigo-500 stroke-white dark:fill-indigo-500 dark:hover:fill-indigo-400 dark:stroke-slate-900";
+      return "fill-[#1D5C4B] hover:fill-[#164A3C] stroke-[#FAF6EE] dark:fill-[#2B8269] dark:hover:fill-[#389E81] dark:stroke-[#141917]";
     }
     if (sayi >= 2) {
-      return "fill-indigo-400 hover:fill-indigo-500 stroke-white dark:fill-indigo-600/80 dark:hover:fill-indigo-500 dark:stroke-slate-900";
+      return "fill-[#4C8C79] hover:fill-[#3B7564] stroke-[#FAF6EE] dark:fill-[#226250] dark:hover:fill-[#2C7B65] dark:stroke-[#141917]";
     }
     if (sayi === 1) {
-      return "fill-indigo-200 hover:fill-indigo-300 stroke-white dark:fill-indigo-900/90 dark:hover:fill-indigo-700 dark:stroke-slate-900";
+      return "fill-[#A9CFC2] hover:fill-[#88BAAB] stroke-[#FAF6EE] dark:fill-[#1D463A] dark:hover:fill-[#255C4C] dark:stroke-[#141917]";
     }
-    return "fill-slate-200/90 hover:fill-slate-300 stroke-white dark:fill-slate-800 dark:hover:fill-slate-700 dark:stroke-slate-900";
+    return "fill-[#E6DFD2] hover:fill-[#D8CEBC] stroke-[#FAF6EE] dark:fill-[#222A26] dark:hover:fill-[#2C3631] dark:stroke-[#141917]";
   };
 
   const hoverSayi = hoverIl ? (ilBazli.get(hoverIl)?.length ?? 0) : 0;
@@ -106,7 +106,7 @@ export default function TurkiyeHaritasi({ ilanlar, bugun }: TurkiyeHaritasiProps
   return (
     <div className="space-y-6">
       {/* Üst Harita Kartı */}
-      <section className="rounded-2xl border border-slate-200/90 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900 sm:p-6">
+      <section className="rounded-2xl border border-[#E5DDD0] bg-[#FFFDF9] p-5 shadow-xs dark:border-[#262E2A] dark:bg-[#191F1C] sm:p-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <h2 className="text-base font-bold text-slate-900 dark:text-slate-100 sm:text-lg">
@@ -162,18 +162,18 @@ export default function TurkiyeHaritasi({ ilanlar, bugun }: TurkiyeHaritasiProps
             )}
           </div>
 
-          <div className="flex items-center gap-3 text-[11px] text-slate-500 dark:text-slate-400">
+          <div className="flex items-center gap-3 text-[11px] text-[#6C665B] dark:text-[#96A29B]">
             <span className="inline-flex items-center gap-1">
-              <span className="h-2.5 w-2.5 rounded-sm bg-slate-200 dark:bg-slate-800" /> 0
+              <span className="h-2.5 w-2.5 rounded-sm bg-[#E6DFD2] dark:bg-[#222A26]" /> 0
             </span>
             <span className="inline-flex items-center gap-1">
-              <span className="h-2.5 w-2.5 rounded-sm bg-indigo-200 dark:bg-indigo-900" /> 1
+              <span className="h-2.5 w-2.5 rounded-sm bg-[#A9CFC2] dark:bg-[#1D463A]" /> 1
             </span>
             <span className="inline-flex items-center gap-1">
-              <span className="h-2.5 w-2.5 rounded-sm bg-indigo-400 dark:bg-indigo-600" /> 2–3
+              <span className="h-2.5 w-2.5 rounded-sm bg-[#4C8C79] dark:bg-[#226250]" /> 2–3
             </span>
             <span className="inline-flex items-center gap-1">
-              <span className="h-2.5 w-2.5 rounded-sm bg-indigo-600 dark:bg-indigo-500" /> 4+
+              <span className="h-2.5 w-2.5 rounded-sm bg-[#1D5C4B] dark:bg-[#2B8269]" /> 4+
             </span>
           </div>
         </div>
@@ -365,7 +365,7 @@ export default function TurkiyeHaritasi({ ilanlar, bugun }: TurkiyeHaritasiProps
                   <div className="mt-4 flex gap-2">
                     <Link
                       href={`/ilan/${encodeURIComponent(ilan.id)}`}
-                      className="flex-1 rounded-xl bg-indigo-600 px-3 py-2 text-center text-xs font-semibold text-white transition hover:bg-indigo-700 dark:bg-indigo-500 dark:hover:bg-indigo-600"
+                      className="flex-1 rounded-xl bg-[#1D5C4B] px-3 py-2 text-center text-xs font-semibold text-[#FAF6EE] transition hover:bg-[#164A3C] dark:bg-[#24735D] dark:hover:bg-[#2C8A70]"
                     >
                       İlan Sayfası
                     </Link>
@@ -373,7 +373,7 @@ export default function TurkiyeHaritasi({ ilanlar, bugun }: TurkiyeHaritasiProps
                       href={resmiPortalUrl(ilan)}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="flex-1 rounded-xl border border-slate-300 bg-white px-3 py-2 text-center text-xs font-semibold text-slate-700 transition hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
+                      className="flex-1 rounded-xl border border-[#DDD3C3] bg-[#FAF7F1] px-3 py-2 text-center text-xs font-semibold text-[#3A433E] transition hover:bg-[#F1EAE0] dark:border-[#2E3833] dark:bg-[#202824] dark:text-[#DFD8CC] dark:hover:bg-[#28322D]"
                     >
                       {resmiPortalEtiketi(ilan)}
                     </a>

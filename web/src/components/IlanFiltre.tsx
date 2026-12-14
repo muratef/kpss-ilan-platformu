@@ -20,7 +20,7 @@ import {
   type FiltreDurumu,
   type PuanFiltresi,
 } from "@/lib/filtre";
-import { gecmisPuanBul, gecmisPuanKiyasla } from "@/lib/gecmisPuanlar";
+import { gecmisPuanBul } from "@/lib/gecmisPuanlar";
 import type { Ilan, VeriKaynagi } from "@/types/ilan";
 
 type UyumSekmesi = "uyanlar" | "uygun" | "kontrol" | "uymadi";
@@ -31,39 +31,19 @@ const FAVORI_STORAGE_KEY = "kpss_ilan_favoriler_v1";
 const EGITIM_SECENEKLERI: EgitimFiltresi[] = ["Tümü", "Ortaöğretim", "Ön Lisans", "Lisans"];
 const PUAN_SECENEKLERI: PuanFiltresi[] = ["Tümü", "P94", "P93", "P3", "Diğer"];
 
-const EGITIM_ROZET: Record<string, string> = {
-  Ortaöğretim:
-    "bg-amber-50 text-amber-800 ring-amber-200/80 dark:bg-amber-500/15 dark:text-amber-300 dark:ring-amber-400/30",
-  "Ön Lisans":
-    "bg-sky-50 text-sky-800 ring-sky-200/80 dark:bg-sky-500/15 dark:text-sky-300 dark:ring-sky-400/30",
-  Lisans:
-    "bg-emerald-50 text-emerald-800 ring-emerald-200/80 dark:bg-emerald-500/15 dark:text-emerald-300 dark:ring-emerald-400/30",
-  Karma:
-    "bg-violet-50 text-violet-800 ring-violet-200/80 dark:bg-violet-500/15 dark:text-violet-300 dark:ring-violet-400/30",
-};
-
-const KAYNAK_ROZET: Record<string, string> = {
-  "Kariyer Kapısı":
-    "bg-teal-50 text-teal-800 ring-teal-200/80 dark:bg-teal-500/15 dark:text-teal-300 dark:ring-teal-400/30",
-  "Resmî Gazete":
-    "bg-rose-50 text-rose-800 ring-rose-200/80 dark:bg-rose-500/15 dark:text-rose-300 dark:ring-rose-400/30",
-  "SBB Kamu İlan":
-    "bg-slate-100 text-slate-700 ring-slate-200/80 dark:bg-slate-800 dark:text-slate-300 dark:ring-slate-700",
-};
-
 const DURUM_ROZET: Record<Exclude<EslestirmeDurumu, "notr">, string> = {
   uygun:
-    "bg-emerald-50 text-emerald-800 ring-emerald-300/80 dark:bg-emerald-500/15 dark:text-emerald-300 dark:ring-emerald-400/35",
+    "bg-[#E3F2EA] text-[#17523E] ring-[#BBDCC9] dark:bg-emerald-500/15 dark:text-emerald-300 dark:ring-emerald-400/30",
   kontrol:
-    "bg-amber-50 text-amber-800 ring-amber-300/80 dark:bg-amber-500/15 dark:text-amber-300 dark:ring-amber-400/35",
+    "bg-[#FDF1DF] text-[#9A531E] ring-[#EED3AC] dark:bg-amber-500/15 dark:text-amber-300 dark:ring-amber-400/30",
   uymadi:
-    "bg-rose-50 text-rose-800 ring-rose-300/80 dark:bg-rose-500/15 dark:text-rose-300 dark:ring-rose-400/35",
+    "bg-[#FCEAE8] text-[#A2352C] ring-[#F0C4BF] dark:bg-rose-500/15 dark:text-rose-300 dark:ring-rose-400/30",
 };
 
 const DURUM_KART_KENAR: Record<EslestirmeDurumu, string> = {
-  uygun: "border-l-4 border-l-emerald-500 dark:border-l-emerald-400",
-  kontrol: "border-l-4 border-l-amber-400 dark:border-l-amber-400",
-  uymadi: "border-l-4 border-l-rose-500/80 dark:border-l-rose-400/80",
+  uygun: "border-l-[3px] border-l-[#1D5C4B] dark:border-l-[#4EB696]",
+  kontrol: "border-l-[3px] border-l-[#D27B3B] dark:border-l-amber-400",
+  uymadi: "border-l-[3px] border-l-[#C4493F] dark:border-l-rose-400",
   notr: "",
 };
 
@@ -148,10 +128,13 @@ export default function IlanFiltre({ ilanlar, kaynak, hata, initialBugun }: Prop
   }, [favoriler, hydrated]);
 
   const adayPuaniNum = useMemo(() => parseAdayPuani(filtre.adayPuani), [filtre.adayPuani]);
+  const taslakPuanNum = useMemo(
+    () => parseAdayPuani(taslakFiltre.adayPuani),
+    [taslakFiltre.adayPuani]
+  );
   const profilAktif =
     filtre.egitim !== "Tümü" || filtre.puanTuru !== "Tümü" || adayPuaniNum !== null;
 
-  // Temel filtreler (süre, favori, şehir, arama) + her ilan için akıllı profil eşleştirme
   const degerlendirilmisler = useMemo(() => {
     const sehirSorgu = trNormalize(filtre.sehir);
     const aramaTerimleri = trNormalize(filtre.arama).split(/\s+/).filter(Boolean);
@@ -278,6 +261,15 @@ export default function IlanFiltre({ ilanlar, kaynak, hata, initialBugun }: Prop
     }
   };
 
+  const toggleFavori = (kaynakUrl: string) => {
+    setFavoriler((prev) => {
+      const next = new Set(prev);
+      if (next.has(kaynakUrl)) next.delete(kaynakUrl);
+      else next.add(kaynakUrl);
+      return next;
+    });
+  };
+
   const linkKopyala = async (ilan: Ilan) => {
     const url = `${window.location.origin}/ilan/${encodeURIComponent(ilan.id)}`;
     try {
@@ -300,18 +292,6 @@ export default function IlanFiltre({ ilanlar, kaynak, hata, initialBugun }: Prop
     taslakFiltre.suresiDolanlariGizle !== filtre.suresiDolanlariGizle ||
     taslakFiltre.sadeceKaydedilenler !== filtre.sadeceKaydedilenler;
 
-  const toggleFavori = (kaynakUrl: string) => {
-    setFavoriler((prev) => {
-      const next = new Set(prev);
-      if (next.has(kaynakUrl)) {
-        next.delete(kaynakUrl);
-      } else {
-        next.add(kaynakUrl);
-      }
-      return next;
-    });
-  };
-
   const aktifFiltreVar =
     filtre.egitim !== VARSAYILAN_FILTRE.egitim ||
     filtre.puanTuru !== VARSAYILAN_FILTRE.puanTuru ||
@@ -324,13 +304,10 @@ export default function IlanFiltre({ ilanlar, kaynak, hata, initialBugun }: Prop
 
   return (
     <div className="space-y-6">
-      {/* Üst Özet İstatistik Şeridi (3 Kompakt Kart) */}
-      <section
-        aria-label="İlan özet istatistikleri"
-        className="grid grid-cols-1 gap-4 sm:grid-cols-3"
-      >
-        <div className="flex items-center gap-4 rounded-2xl border border-slate-200/90 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900">
-          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600 ring-1 ring-indigo-100 dark:bg-indigo-500/15 dark:text-indigo-400 dark:ring-indigo-400/25">
+      {/* Üst Özet İstatistik Şeridi (Sıcak Krem & Çam Yeşili Tonlar) */}
+      <section aria-label="İlan özet istatistikleri" className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+        <div className="flex items-center gap-4 rounded-2xl border border-[#E5DDD0] bg-[#FFFDF9] p-4 shadow-xs dark:border-[#262E2A] dark:bg-[#191F1C]">
+          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#E7F2EC] text-[#1D5C4B] ring-1 ring-[#CEE3D7] dark:bg-[#1D5C4B]/25 dark:text-[#66C3A6] dark:ring-[#2C6E5A]/40">
             <svg className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8}>
               <path
                 strokeLinecap="round"
@@ -340,43 +317,43 @@ export default function IlanFiltre({ ilanlar, kaynak, hata, initialBugun }: Prop
             </svg>
           </div>
           <div>
-            <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
+            <p className="text-xs font-medium text-[#6C665B] dark:text-[#9AA59F]">
               Toplam Aktif İlan
             </p>
             <p
               data-testid="stat-toplam-aktif"
-              className="mt-0.5 text-2xl font-bold tracking-tight text-slate-900 tabular-nums dark:text-slate-100"
+              className="mt-0.5 text-2xl font-extrabold tracking-tight text-[#1E2421] tabular-nums dark:text-[#F2EDE4]"
             >
               {ozet.toplamAktif}
             </p>
           </div>
         </div>
 
-        <div className="flex items-center gap-4 rounded-2xl border border-slate-200/90 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900">
-          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600 ring-1 ring-emerald-100 dark:bg-emerald-500/15 dark:text-emerald-400 dark:ring-emerald-400/25">
+        <div className="flex items-center gap-4 rounded-2xl border border-[#E5DDD0] bg-[#FFFDF9] p-4 shadow-xs dark:border-[#262E2A] dark:bg-[#191F1C]">
+          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#E1EFE7] text-[#17523E] ring-1 ring-[#C3DFCF] dark:bg-emerald-500/20 dark:text-emerald-300 dark:ring-emerald-400/30">
             <svg className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8}>
               <path
                 strokeLinecap="round"
                 strokeLinejoin="round"
-                d="M9 12.75 11.25 15 15 9.75M21 12c0 1.268-.63 2.39-1.593 3.068a3.745 3.745 0 0 1-1.043 3.296 3.745 3.745 0 0 1-3.296 1.043A3.745 3.745 0 0 1 12 21c-1.268 0-2.39-.63-3.068-1.593a3.746 3.746 0 0 1-3.296-1.043 3.745 3.745 0 0 1-1.043-3.296A3.745 3.745 0 0 1 3 12c0-1.268.63-2.39 1.593-3.068a3.745 3.745 0 0 1 1.043-3.296 3.746 3.746 0 0 1 3.296-1.043A3.746 3.746 0 0 1 12 3c1.268 0 2.39.63 3.068 1.593a3.746 3.746 0 0 1 3.296 1.043 3.746 3.746 0 0 1 1.043 3.296A3.745 3.745 0 0 1 21 12Z"
+                d="M9 12.75 11.25 15 15 9.75M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z"
               />
             </svg>
           </div>
           <div>
-            <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
+            <p className="text-xs font-medium text-[#6C665B] dark:text-[#9AA59F]">
               Profiline Uyan İlan
             </p>
             <p
               data-testid="stat-profile-uyan"
-              className="mt-0.5 text-2xl font-bold tracking-tight text-emerald-700 tabular-nums dark:text-emerald-400"
+              className="mt-0.5 text-2xl font-extrabold tracking-tight text-[#1D5C4B] tabular-nums dark:text-[#5DC2A2]"
             >
               {ozet.profileUyan}
             </p>
           </div>
         </div>
 
-        <div className="flex items-center gap-4 rounded-2xl border border-slate-200/90 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900">
-          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-amber-50 text-amber-600 ring-1 ring-amber-100 dark:bg-amber-500/15 dark:text-amber-400 dark:ring-amber-400/25">
+        <div className="flex items-center gap-4 rounded-2xl border border-[#E5DDD0] bg-[#FFFDF9] p-4 shadow-xs dark:border-[#262E2A] dark:bg-[#191F1C]">
+          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#FBECE2] text-[#B85725] ring-1 ring-[#F1D2BE] dark:bg-[#C86432]/20 dark:text-[#F2A46D] dark:ring-[#C86432]/35">
             <svg className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8}>
               <path
                 strokeLinecap="round"
@@ -386,12 +363,12 @@ export default function IlanFiltre({ ilanlar, kaynak, hata, initialBugun }: Prop
             </svg>
           </div>
           <div>
-            <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
+            <p className="text-xs font-medium text-[#6C665B] dark:text-[#9AA59F]">
               Son 3 Günü Kalan (Acil)
             </p>
             <p
               data-testid="stat-acil-ilan"
-              className="mt-0.5 text-2xl font-bold tracking-tight text-amber-700 tabular-nums dark:text-amber-400"
+              className="mt-0.5 text-2xl font-extrabold tracking-tight text-[#B85725] tabular-nums dark:text-[#F2A46D]"
             >
               {ozet.acilIlan}
             </p>
@@ -399,156 +376,237 @@ export default function IlanFiltre({ ilanlar, kaynak, hata, initialBugun }: Prop
         </div>
       </section>
 
-      {/* Ana İçerik: Sol Profil Paneli + Sağ İlan Listesi */}
-      <div className="grid gap-6 lg:grid-cols-[340px_1fr]">
-        <aside className="h-fit min-w-0 rounded-2xl border border-slate-200/90 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900 lg:sticky lg:top-6">
-          <div>
-            <h2 className="text-base font-bold text-slate-900 dark:text-slate-100">
-              Bana Uygun İlanları Bul
-            </h2>
-            <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
-              Tercihleriniz tarayıcınızda otomatik saklanır.
-            </p>
+      {/* Ana İçerik: Öne Çıkan Görsel Filtre Paneli + Ferah İlan Kartları */}
+      <div className="grid gap-6 lg:grid-cols-[350px_1fr]">
+        <aside className="h-fit min-w-0 overflow-hidden rounded-2xl border border-[#DDD3C3] bg-[#FFFDF9] shadow-sm dark:border-[#27302C] dark:bg-[#191F1C] lg:sticky lg:top-20">
+          {/* Vurgulu Panel Başlığı */}
+          <div className="border-b border-[#E5DDD0] bg-[#F2EBE0] px-5 py-4 dark:border-[#262E2A] dark:bg-[#1F2723]">
+            <div className="flex items-center gap-2.5">
+              <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#1D5C4B] text-[#FAF6EE] dark:bg-[#25745E]">
+                <svg className="h-4 w-4" viewBox="0 0 20 20" fill="currentColor">
+                  <path
+                    fillRule="evenodd"
+                    d="M2.628 1.601C5.028 1.206 7.49 1 10 1s4.973.206 7.372.601a.75.75 0 0 1 .628.74v2.288a2.25 2.25 0 0 1-.659 1.59l-4.682 4.683a2.25 2.25 0 0 0-.659 1.59v3.037c0 .684-.31 1.33-.844 1.757l-1.937 1.55A.75.75 0 0 1 8 18.25v-5.757a2.25 2.25 0 0 0-.659-1.591L2.659 6.22A2.25 2.25 0 0 1 2 4.629V2.34a.75.75 0 0 1 .628-.74Z"
+                    clipRule="evenodd"
+                  />
+                </svg>
+              </span>
+              <div>
+                <h2 className="text-sm font-bold text-[#1E2421] dark:text-[#F2EDE4]">
+                  Aday Profilim & Filtre
+                </h2>
+                <p className="text-[11px] text-[#6C665B] dark:text-[#96A29B]">
+                  Seçimini yap, <strong className="font-semibold">Filtreleri Uygula</strong>’ya bas.
+                </p>
+              </div>
+            </div>
           </div>
 
           <form
-            className="mt-4 space-y-3.5"
+            className="space-y-4 p-5"
             onSubmit={(e) => {
               e.preventDefault();
               filtreleriUygula();
             }}
             aria-label="İlan filtreleri"
           >
-            <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-1">
-              <label className="block">
-                <span className="text-xs font-semibold text-slate-700 dark:text-slate-300">
-                  Eğitim Düzeyi
-                </span>
-                <select
-                  name="egitim"
-                  value={taslakFiltre.egitim}
-                  onChange={(e) => taslakGuncelle("egitim", e.target.value as EgitimFiltresi)}
-                  className="mt-1 w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-800 transition focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-200 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100 dark:focus:border-indigo-400 dark:focus:ring-indigo-500/30"
-                >
-                  {EGITIM_SECENEKLERI.map((s) => (
-                    <option key={s} value={s}>
-                      {s}
-                    </option>
-                  ))}
-                </select>
-              </label>
-
-              <label className="block">
-                <span className="text-xs font-semibold text-slate-700 dark:text-slate-300">
-                  Puan Türü
-                </span>
-                <select
-                  name="puanTuru"
-                  value={taslakFiltre.puanTuru}
-                  onChange={(e) => taslakGuncelle("puanTuru", e.target.value as PuanFiltresi)}
-                  className="mt-1 w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-800 transition focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-200 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100 dark:focus:border-indigo-400 dark:focus:ring-indigo-500/30"
-                >
-                  {PUAN_SECENEKLERI.map((s) => (
-                    <option key={s} value={s}>
-                      {s}
-                    </option>
-                  ))}
-                </select>
-              </label>
+            {/* 1. Eğitim Düzeyi — Tıklanabilir Kartlar */}
+            <div>
+              <span className="text-xs font-bold text-[#3A433E] dark:text-[#D5CFC3]">
+                Eğitim Düzeyi
+              </span>
+              <div className="mt-2 grid grid-cols-2 gap-1.5" role="group" aria-label="Eğitim Düzeyi">
+                {EGITIM_SECENEKLERI.map((sec) => {
+                  const aktif = taslakFiltre.egitim === sec;
+                  return (
+                    <button
+                      key={sec}
+                      type="button"
+                      onClick={() => taslakGuncelle("egitim", sec)}
+                      aria-pressed={aktif}
+                      className={`rounded-xl border px-3 py-2 text-xs font-semibold transition ${
+                        aktif
+                          ? "border-[#1D5C4B] bg-[#1D5C4B] text-[#FAF6EE] shadow-xs dark:border-[#2E856C] dark:bg-[#236E59]"
+                          : "border-[#E3DACB] bg-[#F8F4EC] text-[#454E48] hover:border-[#C5B9A5] hover:bg-[#EFE8DB] dark:border-[#2A332E] dark:bg-[#141917] dark:text-[#B9C3BD] dark:hover:bg-[#1F2622]"
+                      }`}
+                    >
+                      {sec}
+                    </button>
+                  );
+                })}
+              </div>
             </div>
 
-            <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-1">
-              <label className="block">
-                <span className="text-xs font-semibold text-slate-700 dark:text-slate-300">
-                  KPSS Puanım
-                </span>
-                <input
-                  name="adayPuani"
-                  type="number"
-                  inputMode="decimal"
-                  min={0}
-                  max={100}
-                  step="0.01"
-                  placeholder="ör. 82,5"
-                  value={taslakFiltre.adayPuani}
-                  onChange={(e) => taslakGuncelle("adayPuani", e.target.value)}
-                  className="mt-1 w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-800 transition placeholder:text-slate-400 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-200 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100 dark:placeholder:text-slate-500 dark:focus:border-indigo-400 dark:focus:ring-indigo-500/30"
-                />
-                <span className="mt-1 block text-[11px] text-slate-500 dark:text-slate-400">
-                  Taban puanı üstündeki ilanlar gizlenir; şartsızlar gösterilir.
-                </span>
-              </label>
+            {/* 2. Puan Türü — Tıklanabilir Çipler */}
+            <div>
+              <span className="text-xs font-bold text-[#3A433E] dark:text-[#D5CFC3]">
+                Puan Türü
+              </span>
+              <div className="mt-2 flex flex-wrap gap-1.5" role="group" aria-label="Puan Türü">
+                {PUAN_SECENEKLERI.map((sec) => {
+                  const aktif = taslakFiltre.puanTuru === sec;
+                  return (
+                    <button
+                      key={sec}
+                      type="button"
+                      onClick={() => taslakGuncelle("puanTuru", sec)}
+                      aria-pressed={aktif}
+                      className={`rounded-xl border px-3 py-1.5 text-xs font-semibold transition ${
+                        aktif
+                          ? "border-[#1D5C4B] bg-[#1D5C4B] text-[#FAF6EE] shadow-xs dark:border-[#2E856C] dark:bg-[#236E59]"
+                          : "border-[#E3DACB] bg-[#F8F4EC] text-[#454E48] hover:border-[#C5B9A5] hover:bg-[#EFE8DB] dark:border-[#2A332E] dark:bg-[#141917] dark:text-[#B9C3BD] dark:hover:bg-[#1F2622]"
+                      }`}
+                    >
+                      {sec}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
 
-              <label className="block">
-                <span className="text-xs font-semibold text-slate-700 dark:text-slate-300">
-                  Şehir
+            {/* 3. KPSS Puanı — Sayısal Kutu + Slider */}
+            <div className="rounded-xl border border-[#E7DFD2] bg-[#F8F4EC] p-3.5 dark:border-[#27302B] dark:bg-[#141917]">
+              <div className="flex items-center justify-between">
+                <label
+                  htmlFor="kpss-puan-input"
+                  className="text-xs font-bold text-[#3A433E] dark:text-[#D5CFC3]"
+                >
+                  KPSS Puanım
+                </label>
+                <span className="rounded-md bg-[#E7F2EC] px-2 py-0.5 text-xs font-bold text-[#1D5C4B] tabular-nums dark:bg-[#1D5C4B]/30 dark:text-[#7AD1B5]">
+                  {taslakPuanNum !== null ? taslakPuanNum.toLocaleString("tr-TR") : "Girilmedi"}
                 </span>
+              </div>
+
+              <input
+                id="kpss-puan-input"
+                name="adayPuani"
+                type="number"
+                inputMode="decimal"
+                min={0}
+                max={100}
+                step="0.01"
+                placeholder="ör. 82,5"
+                value={taslakFiltre.adayPuani}
+                onChange={(e) => taslakGuncelle("adayPuani", e.target.value)}
+                className="mt-2 w-full rounded-xl border border-[#DDD3C3] bg-[#FFFDF9] px-3 py-2 text-sm font-semibold text-[#1E2421] placeholder:font-normal placeholder:text-[#9B9385] focus:border-[#1D5C4B] focus:outline-none focus:ring-2 focus:ring-[#1D5C4B]/20 dark:border-[#2E3833] dark:bg-[#1B221F] dark:text-[#F2EDE4] dark:placeholder:text-[#6C7771]"
+              />
+
+              <input
+                type="range"
+                aria-label="KPSS puanı kaydırıcı"
+                min={50}
+                max={100}
+                step={0.5}
+                value={taslakPuanNum !== null ? Math.min(100, Math.max(50, taslakPuanNum)) : 75}
+                onChange={(e) => taslakGuncelle("adayPuani", e.target.value)}
+                className="puan-slider mt-2.5 w-full"
+              />
+              <div className="flex justify-between text-[10px] font-medium text-[#847D70] tabular-nums dark:text-[#7E8A84]">
+                <span>50</span>
+                <span>70</span>
+                <span>85</span>
+                <span>100</span>
+              </div>
+            </div>
+
+            {/* 4. Şehir — İkonlu Kutu */}
+            <label className="block">
+              <span className="text-xs font-bold text-[#3A433E] dark:text-[#D5CFC3]">Şehir</span>
+              <div className="relative mt-1.5">
+                <svg
+                  className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#8C8476] dark:text-[#7A8780]"
+                  viewBox="0 0 20 20"
+                  fill="currentColor"
+                >
+                  <path
+                    fillRule="evenodd"
+                    d="m9.69 18.933.003.001C9.89 19.02 10 19 10 19s.11.02.308-.066l.002-.001.006-.003.018-.008a5.741 5.741 0 0 0 .281-.14c.186-.096.446-.24.757-.433.62-.384 1.445-.966 2.274-1.765C15.302 14.988 17 12.493 17 9A7 7 0 1 0 3 9c0 3.492 1.698 5.988 3.355 7.584a13.731 13.731 0 0 0 2.273 1.765 11.842 11.842 0 0 0 .976.544l.062.029.018.008.006.003ZM10 11.25a2.25 2.25 0 1 0 0-4.5 2.25 2.25 0 0 0 0 4.5Z"
+                    clipRule="evenodd"
+                  />
+                </svg>
                 <input
                   name="sehir"
                   type="text"
                   list="sehir-listesi"
-                  placeholder="ör. İstanbul"
+                  placeholder="ör. Ankara, İstanbul"
                   value={taslakFiltre.sehir}
                   onChange={(e) => taslakGuncelle("sehir", e.target.value)}
-                  className="mt-1 w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-800 transition placeholder:text-slate-400 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-200 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100 dark:placeholder:text-slate-500 dark:focus:border-indigo-400 dark:focus:ring-indigo-500/30"
+                  className="w-full rounded-xl border border-[#DDD3C3] bg-[#FAF7F1] py-2 pr-3 pl-9 text-sm text-[#1E2421] placeholder:text-[#9B9385] focus:border-[#1D5C4B] focus:bg-[#FFFDF9] focus:outline-none focus:ring-2 focus:ring-[#1D5C4B]/20 dark:border-[#2E3833] dark:bg-[#141917] dark:text-[#F2EDE4] dark:placeholder:text-[#6C7771]"
                 />
                 <datalist id="sehir-listesi">
                   {sehirler.map((s) => (
                     <option key={s} value={s} />
                   ))}
                 </datalist>
-              </label>
-            </div>
-
-            <label className="block">
-              <span className="text-xs font-semibold text-slate-700 dark:text-slate-300">
-                Anahtar Kelime / Bölüm / Nitelik Kodu
-              </span>
-              <input
-                name="arama"
-                type="search"
-                placeholder="ör. Bilişim, YBS, 2025, 4429"
-                value={taslakFiltre.arama}
-                onChange={(e) => taslakGuncelle("arama", e.target.value)}
-                className="mt-1 w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-800 transition placeholder:text-slate-400 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-200 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100 dark:placeholder:text-slate-500 dark:focus:border-indigo-400 dark:focus:ring-indigo-500/30"
-              />
+              </div>
             </label>
 
-            <div className="space-y-2 border-t border-slate-100 pt-3 dark:border-slate-800">
-              <label className="flex cursor-pointer items-center gap-2.5 text-sm text-slate-700 dark:text-slate-300">
+            {/* 5. Anahtar Kelime — İkonlu Kutu */}
+            <label className="block">
+              <span className="text-xs font-bold text-[#3A433E] dark:text-[#D5CFC3]">
+                Bölüm / Kadro / Nitelik Kodu
+              </span>
+              <div className="relative mt-1.5">
+                <svg
+                  className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#8C8476] dark:text-[#7A8780]"
+                  viewBox="0 0 20 20"
+                  fill="currentColor"
+                >
+                  <path
+                    fillRule="evenodd"
+                    d="M9 3.5a5.5 5.5 0 1 0 0 11 5.5 5.5 0 0 0 0-11ZM2 9a7 7 0 1 1 12.452 4.391l3.328 3.329a.75.75 0 1 1-1.06 1.06l-3.329-3.328A7 7 0 0 1 2 9Z"
+                    clipRule="evenodd"
+                  />
+                </svg>
+                <input
+                  name="arama"
+                  type="search"
+                  placeholder="ör. Bilişim, Mühendis, 4429"
+                  value={taslakFiltre.arama}
+                  onChange={(e) => taslakGuncelle("arama", e.target.value)}
+                  className="w-full rounded-xl border border-[#DDD3C3] bg-[#FAF7F1] py-2 pr-3 pl-9 text-sm text-[#1E2421] placeholder:text-[#9B9385] focus:border-[#1D5C4B] focus:bg-[#FFFDF9] focus:outline-none focus:ring-2 focus:ring-[#1D5C4B]/20 dark:border-[#2E3833] dark:bg-[#141917] dark:text-[#F2EDE4] dark:placeholder:text-[#6C7771]"
+                />
+              </div>
+            </label>
+
+            {/* Ek Seçenekler */}
+            <div className="space-y-2 border-t border-[#ECE4D8] pt-3 dark:border-[#252E2A]">
+              <label className="flex cursor-pointer items-center gap-2.5 text-xs font-medium text-[#464F4A] dark:text-[#B8C2BC]">
                 <input
                   name="suresiDolanlariGizle"
                   type="checkbox"
                   checked={taslakFiltre.suresiDolanlariGizle}
                   onChange={(e) => taslakGuncelle("suresiDolanlariGizle", e.target.checked)}
-                  className="h-4 w-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500 dark:border-slate-600 dark:bg-slate-900"
+                  className="h-4 w-4 rounded border-[#CBBFA9] accent-[#1D5C4B]"
                 />
                 Süresi dolmuş ilanları gizle
               </label>
 
-              <label className="flex cursor-pointer items-center justify-between gap-2 text-sm text-slate-700 dark:text-slate-300">
+              <label className="flex cursor-pointer items-center justify-between gap-2 text-xs font-medium text-[#464F4A] dark:text-[#B8C2BC]">
                 <span className="flex items-center gap-2.5">
                   <input
                     name="sadeceKaydedilenler"
                     type="checkbox"
                     checked={taslakFiltre.sadeceKaydedilenler}
                     onChange={(e) => taslakGuncelle("sadeceKaydedilenler", e.target.checked)}
-                    className="h-4 w-4 rounded border-slate-300 text-amber-500 focus:ring-amber-400 dark:border-slate-600 dark:bg-slate-900"
+                    className="h-4 w-4 rounded border-[#CBBFA9] accent-[#C86432]"
                   />
                   Sadece kaydettiklerim
                 </span>
-                <span className="rounded-full bg-amber-50 px-2 py-0.5 text-xs font-semibold text-amber-800 tabular-nums ring-1 ring-amber-200/70 dark:bg-amber-500/15 dark:text-amber-300 dark:ring-amber-400/30">
+                <span className="rounded-full bg-[#FBECE2] px-2 py-0.5 text-[11px] font-bold text-[#B85725] tabular-nums dark:bg-[#C86432]/20 dark:text-[#F2A46D]">
                   {favoriler.size}
                 </span>
               </label>
             </div>
 
-            <div className="flex items-center justify-between gap-2.5 pt-2">
+            {/* Sol Alt Kırmızı Sıfırla + Sağ Alt Çam Yeşili Uygula */}
+            <div className="flex items-center justify-between gap-2.5 pt-1">
               <button
                 type="button"
                 onClick={filtreleriSifirla}
                 disabled={!aktifFiltreVar}
-                className="rounded-xl border border-rose-600 bg-rose-600 px-3.5 py-2 text-xs font-semibold text-white shadow-sm transition hover:border-rose-700 hover:bg-rose-700 disabled:cursor-not-allowed disabled:opacity-45 dark:border-rose-500 dark:bg-rose-600 dark:hover:border-rose-400 dark:hover:bg-rose-500"
+                className="rounded-xl border border-[#C2413B] bg-[#C2413B] px-3.5 py-2.5 text-xs font-semibold text-white shadow-xs transition hover:border-[#A63530] hover:bg-[#A63530] disabled:opacity-45"
               >
                 Filtreleri Sıfırla
               </button>
@@ -556,77 +614,78 @@ export default function IlanFiltre({ ilanlar, kaynak, hata, initialBugun }: Prop
               <button
                 type="submit"
                 data-testid="filtre-uygula-btn"
-                className={`relative inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl px-4 py-2 text-xs font-semibold text-white shadow-sm transition ${
+                className={`inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl px-4 py-2.5 text-xs font-bold text-[#FAF6EE] shadow-xs transition ${
                   uygulanmamisDegisiklikVar
-                    ? "bg-indigo-600 ring-2 ring-indigo-300 hover:bg-indigo-700 dark:bg-indigo-500 dark:ring-indigo-400/50 dark:hover:bg-indigo-400"
-                    : "bg-indigo-600 hover:bg-indigo-700 dark:bg-indigo-500 dark:hover:bg-indigo-600"
+                    ? "bg-[#1D5C4B] ring-2 ring-[#E08A52] hover:bg-[#164A3C] dark:bg-[#24735D] dark:hover:bg-[#2C8A70]"
+                    : "bg-[#1D5C4B] hover:bg-[#164A3C] dark:bg-[#24735D] dark:hover:bg-[#2C8A70]"
                 }`}
               >
                 {uygulanmamisDegisiklikVar && (
-                  <span className="h-2 w-2 rounded-full bg-amber-300" aria-hidden="true" />
+                  <span className="h-2 w-2 rounded-full bg-[#F5B07C]" aria-hidden="true" />
                 )}
                 Filtreleri Uygula
               </button>
             </div>
-          </form>
 
-          <p className="mt-4 border-t border-slate-100 pt-3 text-[11px] text-slate-400 dark:border-slate-800 dark:text-slate-500">
-            Kaynak: {kaynak === "supabase" ? "Supabase" : "worker/sample_ilanlar.json"} ·{" "}
-            {ilanlar.length} toplam kayıt
-          </p>
+            <p className="border-t border-[#ECE4D8] pt-3 text-[11px] text-[#8A8275] dark:border-[#252E2A] dark:text-[#78857E]">
+              Kaynak: {kaynak === "supabase" ? "Supabase" : "Yerel JSON"} · {ilanlar.length} kayıt
+            </p>
+          </form>
         </aside>
 
-        {/* Sağ Bölüm: Sonuç Araç Çubuğu ve İlan Kartları */}
+        {/* Sağ Bölüm: Sonuç Çubuğu + Sade 3 Katmanlı Kartlar */}
         <section aria-live="polite" className="min-w-0">
           {hata && (
-            <div className="mb-4 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-200">
+            <div className="mb-4 rounded-xl border border-[#EED3AC] bg-[#FDF1DF] px-4 py-3 text-sm text-[#8F4A18] dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-200">
               {hata}
             </div>
           )}
 
-          <div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200/80 bg-white px-4 py-3 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+          {/* Üst Sonuç Barı */}
+          <div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#E5DDD0] bg-[#FFFDF9] px-4 py-3 shadow-xs dark:border-[#262E2A] dark:bg-[#191F1C]">
             <div className="flex items-baseline gap-2">
-              <h2 className="text-sm font-bold text-slate-900 dark:text-slate-100 sm:text-base">
+              <h2 className="text-sm font-bold text-[#1E2421] dark:text-[#F2EDE4] sm:text-base">
                 <span data-testid="sonuc-sayisi" className="tabular-nums">
                   {sonuclar.length}
                 </span>{" "}
-                uygun ilan listeleniyor
+                ilan listeleniyor
               </h2>
-              <span className="hidden text-xs text-slate-400 dark:text-slate-600 sm:inline">•</span>
-              <span className="hidden text-xs text-slate-500 dark:text-slate-400 sm:inline">
-                Son başvuru tarihine göre sıralı
+              <span className="hidden text-xs text-[#9C9486] sm:inline">•</span>
+              <span className="hidden text-xs text-[#6C665B] dark:text-[#929E97] sm:inline">
+                Son başvuru tarihine göre
               </span>
             </div>
 
-            <div className="inline-flex rounded-xl bg-slate-100 p-1 dark:bg-slate-800">
+            <div className="inline-flex rounded-xl bg-[#F2EBE0] p-1 dark:bg-[#131715]">
               <button
                 type="button"
                 onClick={() => anlikGuncelle("sadeceKaydedilenler", false)}
                 className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
                   !filtre.sadeceKaydedilenler
-                    ? "bg-white text-slate-900 shadow-sm dark:bg-slate-900 dark:text-slate-100"
-                    : "text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-100"
+                    ? "bg-[#FFFDF9] text-[#1E2421] shadow-xs dark:bg-[#222A26] dark:text-[#F2EDE4]"
+                    : "text-[#635D52] hover:text-[#1E2421] dark:text-[#96A29B] dark:hover:text-[#F2EDE4]"
                 }`}
               >
-                Tüm İlanlar
+                Tümü
               </button>
               <button
                 type="button"
                 onClick={() => anlikGuncelle("sadeceKaydedilenler", true)}
                 className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
                   filtre.sadeceKaydedilenler
-                    ? "bg-white text-amber-800 shadow-sm dark:bg-slate-900 dark:text-amber-300"
-                    : "text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-100"
+                    ? "bg-[#FFFDF9] text-[#B85725] shadow-xs dark:bg-[#222A26] dark:text-[#F2A46D]"
+                    : "text-[#635D52] hover:text-[#1E2421] dark:text-[#96A29B] dark:hover:text-[#F2EDE4]"
                 }`}
               >
                 Kaydettiklerim
-                <span className="rounded-full bg-amber-100 px-1.5 py-0.5 text-[11px] font-bold text-amber-800 tabular-nums dark:bg-amber-500/20 dark:text-amber-300">
+                <span className="rounded-full bg-[#FBECE2] px-1.5 py-0.5 text-[11px] font-bold text-[#B85725] tabular-nums dark:bg-[#C86432]/25 dark:text-[#F2A46D]">
                   {favoriler.size}
                 </span>
               </button>
             </div>
           </div>
 
+          {/* Uyumluluk Sekmeleri (Profil aktifse) */}
           {profilAktif && (
             <div
               role="tablist"
@@ -639,37 +698,33 @@ export default function IlanFiltre({ ilanlar, kaynak, hata, initialBugun }: Prop
                     key: "uyanlar",
                     label: "Profilime Uyanlar",
                     count: uyumSayilari.uyanlar,
-                    aktifCls:
-                      "border-indigo-500 bg-indigo-600 text-white shadow-sm dark:border-indigo-400 dark:bg-indigo-500",
+                    aktifCls: "border-[#1D5C4B] bg-[#1D5C4B] text-[#FAF6EE]",
                     pasifCls:
-                      "border-slate-200 bg-white text-slate-700 hover:bg-slate-50 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300 dark:hover:bg-slate-800",
+                      "border-[#E2D9C9] bg-[#FFFDF9] text-[#454E48] hover:bg-[#F3ECE0] dark:border-[#27302C] dark:bg-[#191F1C] dark:text-[#C4CDC8]",
                   },
                   {
                     key: "uygun",
                     label: "✓ Tam Uygun",
                     count: uyumSayilari.uygun,
-                    aktifCls:
-                      "border-emerald-600 bg-emerald-600 text-white shadow-sm dark:border-emerald-500 dark:bg-emerald-600",
+                    aktifCls: "border-[#186A4D] bg-[#186A4D] text-white",
                     pasifCls:
-                      "border-emerald-200 bg-emerald-50/70 text-emerald-800 hover:bg-emerald-100/70 dark:border-emerald-500/30 dark:bg-emerald-500/10 dark:text-emerald-300 dark:hover:bg-emerald-500/20",
+                      "border-[#C8E2D4] bg-[#E8F4ED] text-[#17523E] hover:bg-[#D9ECE1] dark:border-emerald-500/30 dark:bg-emerald-500/10 dark:text-emerald-300",
                   },
                   {
                     key: "kontrol",
                     label: "! Kontrol Et",
                     count: uyumSayilari.kontrol,
-                    aktifCls:
-                      "border-amber-500 bg-amber-500 text-white shadow-sm dark:border-amber-400 dark:bg-amber-500",
+                    aktifCls: "border-[#C76A2B] bg-[#C76A2B] text-white",
                     pasifCls:
-                      "border-amber-200 bg-amber-50/70 text-amber-800 hover:bg-amber-100/70 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-300 dark:hover:bg-amber-500/20",
+                      "border-[#EED6B5] bg-[#FDF2E2] text-[#9A531E] hover:bg-[#F8E6CB] dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-300",
                   },
                   {
                     key: "uymadi",
                     label: "✕ Uymayanlar",
                     count: uyumSayilari.uymadi,
-                    aktifCls:
-                      "border-rose-600 bg-rose-600 text-white shadow-sm dark:border-rose-500 dark:bg-rose-600",
+                    aktifCls: "border-[#B83B35] bg-[#B83B35] text-white",
                     pasifCls:
-                      "border-rose-200 bg-rose-50/70 text-rose-800 hover:bg-rose-100/70 dark:border-rose-500/30 dark:bg-rose-500/10 dark:text-rose-300 dark:hover:bg-rose-500/20",
+                      "border-[#F0C8C3] bg-[#FCECE9] text-[#A2352C] hover:bg-[#F7DCD7] dark:border-rose-500/30 dark:bg-rose-500/10 dark:text-rose-300",
                   },
                 ] as const
               ).map((sekme) => {
@@ -688,9 +743,7 @@ export default function IlanFiltre({ ilanlar, kaynak, hata, initialBugun }: Prop
                     <span>{sekme.label}</span>
                     <span
                       className={`rounded-full px-1.5 py-0.5 text-[11px] font-bold tabular-nums ${
-                        aktif
-                          ? "bg-white/20 text-white"
-                          : "bg-white/80 text-current dark:bg-slate-950/50"
+                        aktif ? "bg-white/20 text-white" : "bg-white/80 text-current dark:bg-black/25"
                       }`}
                     >
                       {sekme.count}
@@ -702,19 +755,19 @@ export default function IlanFiltre({ ilanlar, kaynak, hata, initialBugun }: Prop
           )}
 
           {sonuclar.length === 0 ? (
-            <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-10 text-center dark:border-slate-700 dark:bg-slate-900">
-              <p className="text-sm font-medium text-slate-700 dark:text-slate-200">
+            <div className="rounded-2xl border border-dashed border-[#D5C9B6] bg-[#FFFDF9] p-10 text-center dark:border-[#2D3732] dark:bg-[#191F1C]">
+              <p className="text-sm font-semibold text-[#2E3631] dark:text-[#E5DFD5]">
                 {filtre.sadeceKaydedilenler
                   ? "Henüz kaydettiğiniz veya mevcut filtrelere uyan favori ilanınız yok."
                   : "Seçili kriterlere uygun KPSS ilanı bulunamadı."}
               </p>
-              <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+              <p className="mt-1 text-xs text-[#6C665B] dark:text-[#96A29B]">
                 Filtreleri sıfırlayarak tüm aktif ilanlara dönebilirsiniz.
               </p>
               <button
                 type="button"
                 onClick={filtreleriSifirla}
-                className="mt-4 rounded-lg bg-indigo-600 px-4 py-2 text-xs font-semibold text-white hover:bg-indigo-700 dark:bg-indigo-500 dark:hover:bg-indigo-600"
+                className="mt-4 rounded-xl bg-[#1D5C4B] px-4 py-2 text-xs font-semibold text-[#FAF6EE] hover:bg-[#164A3C]"
               >
                 Filtreleri Sıfırla
               </button>
@@ -727,304 +780,181 @@ export default function IlanFiltre({ ilanlar, kaynak, hata, initialBugun }: Prop
                 const kalan = kalanGun(ilan.son_basvuru_tarihi, initialBugun);
                 const kodlar = puanKodlari(ilan);
                 const isFavori = favoriler.has(anahtar) || favoriler.has(ilan.kaynak_url);
-                const etiketler = [...ilan.nitelik_kodlari, ...ilan.mezuniyet_bolumleri];
-                const gorunenEtiketler = etiketler.slice(0, 3);
-                const fazlaEtiket = etiketler.length - gorunenEtiketler.length;
-                const puanKiyas = gecmisPuanKiyasla(adayPuaniNum, gecmisPuan);
 
                 return (
                   <li
                     key={anahtar}
                     data-testid="ilan-karti"
-                    className={`flex min-w-0 flex-col justify-between rounded-2xl border border-slate-200/90 bg-white p-5 shadow-sm transition hover:-translate-y-0.5 hover:border-indigo-200 hover:shadow-md dark:border-slate-800 dark:bg-slate-900 dark:hover:border-indigo-500/40 ${DURUM_KART_KENAR[eslestirme.durum]}`}
+                    className={`flex min-w-0 flex-col justify-between rounded-2xl border border-[#E5DDD0] bg-[#FFFDF9] p-5 shadow-xs transition hover:-translate-y-0.5 hover:border-[#C5B9A5] hover:shadow-md dark:border-[#262E2A] dark:bg-[#191F1C] dark:hover:border-[#394740] ${DURUM_KART_KENAR[eslestirme.durum]}`}
                   >
                     <div className="min-w-0">
-                      {/* 1. Kurum Adı, Başlık ve Favori Butonu */}
-                      <div className="flex items-start justify-between gap-3">
-                        <div className="min-w-0">
-                          <p className="truncate text-xs font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">
-                            {ilan.kurum_adi}
-                          </p>
-                          <h3 className="mt-1 text-base font-bold leading-snug text-slate-900 dark:text-slate-100">
-                            {ilan.kadro_unvani ?? ilan.baslik}
-                          </h3>
-                          {ilan.kadro_unvani && ilan.kadro_unvani !== ilan.baslik && (
-                            <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
-                              {ilan.baslik}
-                            </p>
-                          )}
-                        </div>
+                      {/* Katman 1: Kurum + Tek Durum Rozeti + Favori */}
+                      <div className="flex items-start justify-between gap-2.5">
+                        <p className="min-w-0 truncate text-[11px] font-bold uppercase tracking-wider text-[#1D5C4B] dark:text-[#66C3A6]">
+                          {ilan.kurum_adi}
+                        </p>
 
-                        <button
-                          type="button"
-                          onClick={() => toggleFavori(anahtar)}
-                          aria-label={isFavori ? "Favorilerden çıkar" : "Favoriye ekle"}
-                          aria-pressed={isFavori}
-                          title={isFavori ? "Kaydedilenlerden çıkar" : "Favoriye ekle"}
-                          className={`shrink-0 rounded-xl border p-2 transition ${
-                            isFavori
-                              ? "border-amber-200 bg-amber-50 text-amber-500 hover:bg-amber-100 dark:border-amber-500/40 dark:bg-amber-500/15 dark:text-amber-400 dark:hover:bg-amber-500/25"
-                              : "border-slate-200 bg-slate-50/70 text-slate-400 hover:border-amber-200 hover:bg-amber-50/60 hover:text-amber-500 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-400 dark:hover:border-amber-500/40 dark:hover:bg-amber-500/15 dark:hover:text-amber-400"
-                          }`}
-                        >
-                          <svg
-                            className={`h-4 w-4 ${isFavori ? "fill-amber-400" : "fill-none"}`}
-                            viewBox="0 0 24 24"
-                            stroke="currentColor"
-                            strokeWidth={2}
+                        <div className="flex shrink-0 items-center gap-1.5">
+                          {eslestirme.durum !== "notr" && (
+                            <span
+                              data-testid={`uyum-rozet-${eslestirme.durum}`}
+                              className={`rounded-full px-2.5 py-0.5 text-[11px] font-bold ring-1 ${DURUM_ROZET[eslestirme.durum]}`}
+                            >
+                              {eslestirme.durum === "uygun"
+                                ? "✓ Uygun"
+                                : eslestirme.durum === "kontrol"
+                                  ? "! Kontrol"
+                                  : "✕ Uymadı"}
+                            </span>
+                          )}
+
+                          <button
+                            type="button"
+                            onClick={() => toggleFavori(anahtar)}
+                            aria-label={isFavori ? "Favorilerden çıkar" : "Favoriye ekle"}
+                            aria-pressed={isFavori}
+                            title={isFavori ? "Kaydedilenlerden çıkar" : "Favoriye ekle"}
+                            className={`rounded-lg p-1.5 transition ${
+                              isFavori
+                                ? "bg-[#FBECE2] text-[#C86432] dark:bg-[#C86432]/20 dark:text-[#F2A46D]"
+                                : "text-[#A79E8F] hover:bg-[#F3ECE0] hover:text-[#C86432] dark:text-[#6F7B75] dark:hover:bg-[#232B27]"
+                            }`}
                           >
-                            <path
-                              strokeLinecap="round"
-                              strokeLinejoin="round"
-                              d="M11.48 3.499a.562.562 0 0 1 1.04 0l2.125 5.111a.563.563 0 0 0 .475.345l5.518.442c.499.04.701.663.321.988l-4.204 3.602a.563.563 0 0 0-.182.557l1.285 5.385a.562.562 0 0 1-.84.61l-4.725-2.885a.562.562 0 0 0-.586 0L6.982 20.54a.562.562 0 0 1-.84-.61l1.285-5.386a.562.562 0 0 0-.182-.557l-4.204-3.602a.562.562 0 0 1 .321-.988l5.518-.442a.563.563 0 0 0 .475-.345L11.48 3.5Z"
-                            />
-                          </svg>
-                        </button>
+                            <svg
+                              className={`h-4 w-4 ${isFavori ? "fill-current" : "fill-none"}`}
+                              viewBox="0 0 24 24"
+                              stroke="currentColor"
+                              strokeWidth={2}
+                            >
+                              <path
+                                strokeLinecap="round"
+                                strokeLinejoin="round"
+                                d="M11.48 3.499a.562.562 0 0 1 1.04 0l2.125 5.111a.563.563 0 0 0 .475.345l5.518.442c.499.04.701.663.321.988l-4.204 3.602a.563.563 0 0 0-.182.557l1.285 5.385a.562.562 0 0 1-.84.61l-4.725-2.885a.562.562 0 0 0-.586 0L6.982 20.54a.562.562 0 0 1-.84-.61l1.285-5.386a.562.562 0 0 0-.182-.557l-4.204-3.602a.562.562 0 0 1 .321-.988l5.518-.442a.563.563 0 0 0 .475-.345L11.48 3.5Z"
+                              />
+                            </svg>
+                          </button>
+                        </div>
                       </div>
 
-                      {/* 2. Renk Kodlu Rozetler (Uyumluluk + Kaynak + Eğitim + Puan Türü + Puan Durumu) */}
-                      <div className="mt-3.5 flex flex-wrap items-center gap-1.5">
-                        {eslestirme.durum !== "notr" && (
-                          <span
-                            data-testid={`uyum-rozet-${eslestirme.durum}`}
-                            className={`rounded-full px-2.5 py-0.5 text-xs font-bold ring-1 ${DURUM_ROZET[eslestirme.durum]}`}
-                          >
-                            {eslestirme.durum === "uygun"
-                              ? "✓ Uygun"
-                              : eslestirme.durum === "kontrol"
-                                ? "! Kontrol Et"
-                                : "✕ Uymadı"}
-                          </span>
-                        )}
+                      {/* Katman 2: Temiz Başlık (max 2 satır) + 3 Sade Bilgi Çipi */}
+                      <h3 className="mt-1.5 line-clamp-2 text-[15px] font-bold leading-snug text-[#1E2421] dark:text-[#F2EDE4]">
+                        {ilan.kadro_unvani ?? ilan.baslik}
+                      </h3>
 
-                        <span
-                          className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ring-1 ${
-                            KAYNAK_ROZET[ilan.kaynak] ?? KAYNAK_ROZET["SBB Kamu İlan"]
-                          }`}
-                        >
-                          {ilan.kaynak}
-                        </span>
-
+                      <div className="mt-3 flex flex-wrap items-center gap-1.5">
                         {ilan.egitim_duzeyi && (
-                          <span
-                            className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ring-1 ${EGITIM_ROZET[ilan.egitim_duzeyi]}`}
-                          >
+                          <span className="rounded-lg bg-[#F1EAE0] px-2.5 py-1 text-xs font-semibold text-[#3C4640] dark:bg-[#232B27] dark:text-[#D5CFC3]">
                             {ilan.egitim_duzeyi}
                           </span>
                         )}
 
-                        {kodlar.slice(0, 4).map((kod) => (
-                          <span
-                            key={kod}
-                            className="rounded-full bg-indigo-50 px-2.5 py-0.5 text-xs font-semibold text-indigo-700 ring-1 ring-indigo-200/80 dark:bg-indigo-500/15 dark:text-indigo-300 dark:ring-indigo-400/30"
-                          >
-                            {kod}
-                          </span>
-                        ))}
-                        {kodlar.length > 4 && (
-                          <span className="rounded-full bg-indigo-50/70 px-2 py-0.5 text-xs font-semibold text-indigo-700 ring-1 ring-indigo-200/70 dark:bg-indigo-500/15 dark:text-indigo-300 dark:ring-indigo-400/30">
-                            +{kodlar.length - 4}
+                        {kodlar.length > 0 && (
+                          <span className="rounded-lg bg-[#E7F2EC] px-2.5 py-1 text-xs font-semibold text-[#1D5C4B] dark:bg-[#1D5C4B]/25 dark:text-[#7AD1B5]">
+                            {kodlar.slice(0, 2).join(", ")}
+                            {kodlar.length > 2 ? ` +${kodlar.length - 2}` : ""}
                           </span>
                         )}
 
-                        {adayPuaniNum !== null ? (
-                          ilan.taban_puan === null ? (
-                            <span className="rounded-full bg-blue-50 px-2.5 py-0.5 text-xs font-semibold text-blue-700 ring-1 ring-blue-200/80 dark:bg-blue-500/15 dark:text-blue-300 dark:ring-blue-400/30">
-                              Taban Puan Şartı Yok
-                            </span>
-                          ) : (
-                            <span className="rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-semibold text-emerald-700 ring-1 ring-emerald-200/80 dark:bg-emerald-500/15 dark:text-emerald-300 dark:ring-emerald-400/30">
-                              Puanın Uygun (Taban: {ilan.taban_puan.toLocaleString("tr-TR")})
-                            </span>
-                          )
-                        ) : (
-                          <span
-                            className={`rounded-full px-2.5 py-0.5 text-xs font-medium ring-1 ${
-                              ilan.taban_puan === null
-                                ? "bg-blue-50/70 text-blue-700 ring-blue-200/70 dark:bg-blue-500/15 dark:text-blue-300 dark:ring-blue-400/30"
-                                : "bg-slate-100 text-slate-700 ring-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:ring-slate-700"
-                            }`}
-                          >
-                            {ilan.taban_puan !== null
-                              ? `Taban: ${ilan.taban_puan.toLocaleString("tr-TR")}`
-                              : "Taban Puan Şartı Yok"}
-                          </span>
-                        )}
-                      </div>
-
-                      {/* 2b. Akıllı Uyumluluk Gerekçesi & Geçmiş ÖSYM Referansı */}
-                      {(eslestirme.durum !== "notr" || gecmisPuan) && (
-                        <div className="mt-3 space-y-1.5 rounded-xl bg-slate-50/90 px-3 py-2 text-[11px] ring-1 ring-slate-200/70 dark:bg-slate-950/60 dark:ring-slate-800">
-                          {eslestirme.durum !== "notr" && (
-                            <p
-                              className={`font-medium ${
-                                eslestirme.durum === "uygun"
-                                  ? "text-emerald-700 dark:text-emerald-300"
-                                  : eslestirme.durum === "kontrol"
-                                    ? "text-amber-800 dark:text-amber-300"
-                                    : "text-rose-700 dark:text-rose-300"
-                              }`}
-                            >
-                              {eslestirme.ozetNeden}
-                            </p>
-                          )}
-
-                          {gecmisPuan && (
-                            <div className="flex flex-wrap items-center justify-between gap-1.5 text-slate-600 dark:text-slate-400">
-                              <span className="inline-flex items-center gap-1 font-medium">
-                                <span className="text-indigo-500 dark:text-indigo-400">★</span>
-                                Geçmiş 4/B:{" "}
-                                <strong className="font-semibold text-slate-800 tabular-nums dark:text-slate-200">
-                                  {gecmisPuan.sozlesmeliMin.toLocaleString("tr-TR")}
-                                </strong>
-                                {gecmisPuan.osymMin !== null && (
-                                  <>
-                                    {" "}
-                                    · ÖSYM:{" "}
-                                    <strong className="font-semibold text-slate-800 tabular-nums dark:text-slate-200">
-                                      {gecmisPuan.osymMin.toLocaleString("tr-TR")}
-                                    </strong>
-                                  </>
-                                )}
-                              </span>
-                              {puanKiyas && (
-                                <span
-                                  className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${
-                                    puanKiyas.durum === "guclu"
-                                      ? "bg-emerald-100 text-emerald-800 dark:bg-emerald-500/20 dark:text-emerald-300"
-                                      : puanKiyas.durum === "sinirda"
-                                        ? "bg-amber-100 text-amber-800 dark:bg-amber-500/20 dark:text-amber-300"
-                                        : "bg-rose-100 text-rose-800 dark:bg-rose-500/20 dark:text-rose-300"
-                                  }`}
-                                >
-                                  {puanKiyas.etiket}
-                                </span>
-                              )}
-                            </div>
-                          )}
-                        </div>
-                      )}
-
-                      {/* 3. Şehir ve Kalan Gün Sayacı */}
-                      <div className="mt-3.5 flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-3 text-xs text-slate-600 dark:border-slate-800 dark:text-slate-400">
-                        <span className="inline-flex items-center gap-1.5 font-medium text-slate-700 dark:text-slate-300">
-                          <svg
-                            className="h-3.5 w-3.5 text-slate-400 dark:text-slate-500"
-                            viewBox="0 0 20 20"
-                            fill="currentColor"
-                          >
-                            <path
-                              fillRule="evenodd"
-                              d="m9.69 18.933.003.001C9.89 19.02 10 19 10 19s.11.02.308-.066l.002-.001.006-.003.018-.008a5.741 5.741 0 0 0 .281-.14c.186-.096.446-.24.757-.433.62-.384 1.445-.966 2.274-1.765C15.302 14.988 17 12.493 17 9A7 7 0 1 0 3 9c0 3.492 1.698 5.988 3.355 7.584a13.731 13.731 0 0 0 2.273 1.765 11.842 11.842 0 0 0 .976.544l.062.029.018.008.006.003ZM10 11.25a2.25 2.25 0 1 0 0-4.5 2.25 2.25 0 0 0 0 4.5Z"
-                              clipRule="evenodd"
-                            />
-                          </svg>
-                          {ilan.sehir ?? "Çeşitli / Belirtilmemiş"}
+                        <span className="rounded-lg bg-[#F6EFE4] px-2.5 py-1 text-xs font-medium text-[#5A544A] dark:bg-[#202824] dark:text-[#A9B5AF]">
+                          {ilan.taban_puan !== null
+                            ? `Taban: ${ilan.taban_puan.toLocaleString("tr-TR")}`
+                            : gecmisPuan
+                              ? `Geçmiş 4/B: ${gecmisPuan.sozlesmeliMin.toLocaleString("tr-TR")}`
+                              : "Taban Şartı Yok"}
                         </span>
-
-                        <div className="flex items-center gap-2">
-                          <span className="text-slate-500 tabular-nums dark:text-slate-400">
-                            Son: {formatTarih(ilan.son_basvuru_tarihi)}
-                          </span>
-                          {kalan !== null && (
-                            <span
-                              className={`rounded-full px-2 py-0.5 text-[11px] font-bold tabular-nums ${
-                                kalan < 0
-                                  ? "bg-rose-50 text-rose-700 ring-1 ring-rose-200 dark:bg-rose-500/15 dark:text-rose-300 dark:ring-rose-400/30"
-                                  : kalan <= 1
-                                    ? "bg-rose-100 text-rose-800 ring-1 ring-rose-300 dark:bg-rose-500/20 dark:text-rose-200 dark:ring-rose-400/40"
-                                    : kalan <= 3
-                                      ? "bg-orange-100 text-orange-800 ring-1 ring-orange-300 dark:bg-orange-500/20 dark:text-orange-200 dark:ring-orange-400/40"
-                                      : "bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300"
-                              }`}
-                            >
-                              {kalan < 0
-                                ? "Süresi Doldu"
-                                : kalan === 0
-                                  ? "Son Gün!"
-                                  : kalan <= 3
-                                    ? `Son ${kalan} Gün!`
-                                    : `${kalan} gün`}
-                            </span>
-                          )}
-                        </div>
                       </div>
 
-                      {/* 4. Nitelik Kodları / Mezuniyet Bölümleri (En fazla 3 + "+X daha") */}
-                      {gorunenEtiketler.length > 0 && (
-                        <div className="mt-2.5 flex flex-wrap items-center gap-1.5">
-                          {gorunenEtiketler.map((etiket) => (
-                            <span
-                              key={etiket}
-                              className="rounded-md bg-slate-100 px-2 py-0.5 text-[11px] font-medium text-slate-700 dark:bg-slate-800 dark:text-slate-300"
-                            >
-                              {etiket}
-                            </span>
-                          ))}
-                          {fazlaEtiket > 0 && (
-                            <span className="rounded-md bg-slate-100 px-2 py-0.5 text-[11px] font-semibold text-slate-500 dark:bg-slate-800 dark:text-slate-400">
-                              +{fazlaEtiket} daha
-                            </span>
-                          )}
-                        </div>
+                      {/* Yalnızca profil aktifken 1 satırlık kısa neden */}
+                      {eslestirme.durum !== "notr" && (
+                        <p
+                          className={`mt-2.5 truncate text-xs font-medium ${
+                            eslestirme.durum === "uygun"
+                              ? "text-[#1D5C4B] dark:text-[#66C3A6]"
+                              : eslestirme.durum === "kontrol"
+                                ? "text-[#A65A22] dark:text-amber-300"
+                                : "text-[#B53D35] dark:text-rose-300"
+                          }`}
+                        >
+                          {eslestirme.ozetNeden}
+                        </p>
                       )}
                     </div>
 
-                    {/* Kart Aksiyonları */}
-                    <div className="mt-4 flex items-center gap-2 pt-1">
-                      <button
-                        type="button"
-                        onClick={() => setSeciliIlan(ilan)}
-                        className="flex-1 rounded-xl bg-indigo-600 px-3 py-2 text-xs font-semibold text-white shadow-sm transition hover:bg-indigo-700 dark:bg-indigo-500 dark:hover:bg-indigo-600"
-                      >
-                        Detayı İncele
-                      </button>
-                      <a
-                        href={portalUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-700 transition hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
-                      >
-                        {resmiPortalEtiketi(ilan)}
-                        <svg className="h-3.5 w-3.5" viewBox="0 0 20 20" fill="currentColor">
-                          <path
-                            fillRule="evenodd"
-                            d="M4.25 5.5a.75.75 0 0 0-.75.75v8.5c0 .414.336.75.75.75h8.5a.75.75 0 0 0 .75-.75v-4a.75.75 0 0 1 1.5 0v4A2.25 2.25 0 0 1 12.75 17h-8.5A2.25 2.25 0 0 1 2 14.75v-8.5A2.25 2.25 0 0 1 4.25 4h5a.75.75 0 0 1 0 1.5h-5Zm7.5-1.5a.75.75 0 0 1 .75-.75h4.5a.75.75 0 0 1 .75.75v4.5a.75.75 0 0 1-1.5 0V5.81l-5.72 5.72a.75.75 0 1 1-1.06-1.06l5.72-5.72H12.5a.75.75 0 0 1-.75-.75Z"
-                            clipRule="evenodd"
-                          />
-                        </svg>
-                      </a>
-                      <button
-                        type="button"
-                        onClick={() => linkKopyala(ilan)}
-                        title="Paylaşılabilir ilan linkini kopyala"
-                        aria-label="Paylaşılabilir ilan linkini kopyala"
-                        className={`shrink-0 rounded-xl border px-2.5 py-2 text-xs font-semibold transition ${
-                          kopyalananId === ilan.id
-                            ? "border-emerald-300 bg-emerald-50 text-emerald-700 dark:border-emerald-500/40 dark:bg-emerald-500/15 dark:text-emerald-300"
-                            : "border-slate-300 bg-white text-slate-600 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700"
-                        }`}
-                      >
-                        {kopyalananId === ilan.id ? "✓" : (
+                    {/* Katman 3: Alt Meta Bilgisi + 2 Net Buton */}
+                    <div className="mt-4 border-t border-[#EFE8DC] pt-3.5 dark:border-[#242D28]">
+                      <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[#6E675C] dark:text-[#96A29B]">
+                        <span className="truncate font-medium">
+                          {ilan.sehir ?? "Çeşitli İller"} · {ilan.kaynak}
+                        </span>
+                        <span className="shrink-0 tabular-nums">
+                          {formatTarih(ilan.son_basvuru_tarihi)}
+                          {kalan !== null && (
+                            <span
+                              className={`ml-1.5 rounded-md px-1.5 py-0.5 text-[11px] font-bold ${
+                                kalan < 0
+                                  ? "bg-[#FCEAE8] text-[#A2352C] dark:bg-rose-500/20 dark:text-rose-300"
+                                  : kalan <= 3
+                                    ? "bg-[#FBECE2] text-[#B85725] dark:bg-[#C86432]/25 dark:text-[#F2A46D]"
+                                    : "bg-[#F2EBE0] text-[#5C564C] dark:bg-[#232B27] dark:text-[#B5C0BA]"
+                              }`}
+                            >
+                              {kalan < 0 ? "Doldu" : kalan === 0 ? "Son Gün!" : `${kalan}g`}
+                            </span>
+                          )}
+                        </span>
+                      </div>
+
+                      <div className="mt-3 flex items-center gap-2">
+                        <button
+                          type="button"
+                          onClick={() => setSeciliIlan(ilan)}
+                          className="flex-1 rounded-xl bg-[#1D5C4B] px-3 py-2 text-xs font-semibold text-[#FAF6EE] transition hover:bg-[#164A3C] dark:bg-[#24735D] dark:hover:bg-[#2C8A70]"
+                        >
+                          İncele
+                        </button>
+                        <a
+                          href={portalUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex flex-1 items-center justify-center gap-1 rounded-xl border border-[#DDD3C3] bg-[#FAF7F1] px-3 py-2 text-xs font-semibold text-[#3A433E] transition hover:border-[#C5B9A5] hover:bg-[#F1EAE0] dark:border-[#2E3833] dark:bg-[#202824] dark:text-[#DFD8CC] dark:hover:bg-[#28322D]"
+                        >
+                          {resmiPortalEtiketi(ilan)}
+                          <span aria-hidden="true">↗</span>
+                        </a>
+                        <button
+                          type="button"
+                          onClick={() => linkKopyala(ilan)}
+                          title="Paylaşılabilir linki kopyala"
+                          aria-label="Paylaşılabilir ilan linkini kopyala"
+                          className={`shrink-0 rounded-xl border px-2.5 py-2 text-xs font-semibold transition ${
+                            kopyalananId === ilan.id
+                              ? "border-[#BBDCC9] bg-[#E3F2EA] text-[#17523E] dark:border-emerald-500/40 dark:bg-emerald-500/20 dark:text-emerald-300"
+                              : "border-[#DDD3C3] bg-[#FAF7F1] text-[#665F54] hover:bg-[#F1EAE0] dark:border-[#2E3833] dark:bg-[#202824] dark:text-[#B2BDB7] dark:hover:bg-[#28322D]"
+                          }`}
+                        >
+                          {kopyalananId === ilan.id ? (
+                            "✓"
+                          ) : (
+                            <svg className="h-3.5 w-3.5" viewBox="0 0 20 20" fill="currentColor">
+                              <path d="M13 4.5a2.5 2.5 0 1 1 .702 1.737L6.97 9.604a2.518 2.518 0 0 1 0 .792l6.733 3.367a2.5 2.5 0 1 1-.671 1.341l-6.733-3.367a2.5 2.5 0 1 1 0-3.475l6.733-3.366A2.52 2.52 0 0 1 13 4.5Z" />
+                            </svg>
+                          )}
+                        </button>
+                        <Link
+                          href={`/ilan/${encodeURIComponent(ilan.id)}`}
+                          title="İlanın kendi sayfasını aç"
+                          aria-label="İlanın kendi sayfasını aç"
+                          className="shrink-0 rounded-xl border border-[#DDD3C3] bg-[#FAF7F1] px-2.5 py-2 text-xs font-semibold text-[#665F54] transition hover:bg-[#F1EAE0] dark:border-[#2E3833] dark:bg-[#202824] dark:text-[#B2BDB7] dark:hover:bg-[#28322D]"
+                        >
                           <svg className="h-3.5 w-3.5" viewBox="0 0 20 20" fill="currentColor">
-                            <path d="M13 4.5a2.5 2.5 0 1 1 .702 1.737L6.97 9.604a2.518 2.518 0 0 1 0 .792l6.733 3.367a2.5 2.5 0 1 1-.671 1.341l-6.733-3.367a2.5 2.5 0 1 1 0-3.475l6.733-3.366A2.52 2.52 0 0 1 13 4.5Z" />
+                            <path
+                              fillRule="evenodd"
+                              d="M5.22 14.78a.75.75 0 0 0 1.06 0l7.22-7.22v5.69a.75.75 0 0 0 1.5 0v-7.5a.75.75 0 0 0-.75-.75h-7.5a.75.75 0 0 0 0 1.5h5.69l-7.22 7.22a.75.75 0 0 0 0 1.06Z"
+                              clipRule="evenodd"
+                            />
                           </svg>
-                        )}
-                      </button>
-                      <Link
-                        href={`/ilan/${encodeURIComponent(ilan.id)}`}
-                        title="İlanın kendi sayfasını aç"
-                        aria-label="İlanın kendi sayfasını aç"
-                        className="shrink-0 rounded-xl border border-slate-300 bg-white px-2.5 py-2 text-xs font-semibold text-slate-600 transition hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700"
-                      >
-                        <svg className="h-3.5 w-3.5" viewBox="0 0 20 20" fill="currentColor">
-                          <path
-                            fillRule="evenodd"
-                            d="M5.22 14.78a.75.75 0 0 0 1.06 0l7.22-7.22v5.69a.75.75 0 0 0 1.5 0v-7.5a.75.75 0 0 0-.75-.75h-7.5a.75.75 0 0 0 0 1.5h5.69l-7.22 7.22a.75.75 0 0 0 0 1.06Z"
-                            clipRule="evenodd"
-                          />
-                        </svg>
-                      </Link>
+                        </Link>
+                      </div>
                     </div>
                   </li>
                 );

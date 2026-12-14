@@ -130,23 +130,23 @@ export default function IlanDetayModal({
         role="dialog"
         aria-modal="true"
         aria-labelledby="ilan-detay-baslik"
-        className="flex max-h-[92vh] w-full max-w-4xl flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl dark:border-slate-800 dark:bg-slate-900"
+        className="flex max-h-[92vh] w-full max-w-4xl flex-col overflow-hidden rounded-2xl border border-[#DFD7C8] bg-[#FFFDF9] shadow-2xl dark:border-[#262E2A] dark:bg-[#191F1C]"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Modal Üst Başlık ve Sağ Üst Aksiyonlar */}
-        <div className="flex flex-col gap-3 border-b border-slate-200 bg-slate-50/70 px-5 py-4 dark:border-slate-800 dark:bg-slate-900/80 sm:flex-row sm:items-start sm:justify-between">
+        <div className="flex flex-col gap-3 border-b border-[#E5DDD0] bg-[#F5EFE4] px-5 py-4 dark:border-[#262E2A] dark:bg-[#1E2521] sm:flex-row sm:items-start sm:justify-between">
           <div className="min-w-0">
-            <p className="text-xs font-semibold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">
+            <p className="text-xs font-bold uppercase tracking-wider text-[#1D5C4B] dark:text-[#66C3A6]">
               {ilan.kurum_adi}
             </p>
             <h3
               id="ilan-detay-baslik"
-              className="mt-1 text-lg font-bold leading-snug text-slate-900 dark:text-slate-100"
+              className="mt-1 text-lg font-bold leading-snug text-[#1E2421] dark:text-[#F2EDE4]"
             >
               {ilan.kadro_unvani ?? ilan.baslik}
             </h3>
             {ilan.kadro_unvani && ilan.kadro_unvani !== ilan.baslik && (
-              <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">{ilan.baslik}</p>
+              <p className="mt-0.5 text-xs text-[#6C665B] dark:text-[#96A29B]">{ilan.baslik}</p>
             )}
           </div>
 
@@ -181,7 +181,7 @@ export default function IlanDetayModal({
               href={resmiPortalUrl(ilan)}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 rounded-lg bg-indigo-600 px-3.5 py-2 text-xs font-semibold text-white shadow-sm transition hover:bg-indigo-700 dark:bg-indigo-500 dark:hover:bg-indigo-600"
+              className="inline-flex items-center gap-1.5 rounded-xl bg-[#1D5C4B] px-3.5 py-2 text-xs font-semibold text-[#FAF6EE] shadow-xs transition hover:bg-[#164A3C] dark:bg-[#24735D] dark:hover:bg-[#2C8A70]"
             >
               {resmiPortalEtiketi(ilan)}
               <svg className="h-3.5 w-3.5" viewBox="0 0 20 20" fill="currentColor">
@@ -240,15 +240,15 @@ export default function IlanDetayModal({
 
           {/* Geçmiş Dönem ÖSYM / 4B Taban Puan Arşivi */}
           {gecmisPuan && (
-            <section className="rounded-xl border border-indigo-200/80 bg-indigo-50/50 p-4 dark:border-indigo-500/25 dark:bg-indigo-500/10">
+            <section className="rounded-xl border border-[#CFE0D7] bg-[#EFF6F2] p-4 dark:border-[#284238] dark:bg-[#1B2B25]">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div>
-                  <h4 className="text-xs font-bold uppercase tracking-wider text-indigo-700 dark:text-indigo-300">
+                  <h4 className="text-xs font-bold uppercase tracking-wider text-[#1D5C4B] dark:text-[#66C3A6]">
                     Geçmiş Dönem KPSS Taban Puan Referansı
                   </h4>
-                  <p className="mt-0.5 text-xs font-semibold text-slate-800 dark:text-slate-100">
+                  <p className="mt-0.5 text-xs font-semibold text-[#1E2421] dark:text-[#F2EDE4]">
                     {gecmisPuan.baslik}{" "}
-                    <span className="font-normal text-slate-500 dark:text-slate-400">
+                    <span className="font-normal text-[#6C665B] dark:text-[#96A29B]">
                       ({gecmisPuan.donem})
                     </span>
                   </p>
@@ -371,7 +371,7 @@ export default function IlanDetayModal({
         </div>
 
         {/* Alt Kapanış Çubuğu */}
-        <div className="flex items-center justify-between border-t border-slate-200 bg-slate-50/70 px-5 py-3 dark:border-slate-800 dark:bg-slate-900/80">
+        <div className="flex items-center justify-between border-t border-[#E5DDD0] bg-[#F5EFE4] px-5 py-3 dark:border-[#262E2A] dark:bg-[#1E2521]">
           <p className="text-xs text-slate-500 dark:text-slate-400">
             Resmî başvuru koşulları için kaynak PDF belgesini esas alınız.
           </p>

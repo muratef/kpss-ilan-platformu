@@ -3,7 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import PaylasButonu from "@/components/PaylasButonu";
-import TemaSecici from "@/components/TemaSecici";
+import UstMenu from "@/components/UstMenu";
 import { bugunIso, kalanGun, puanKodlari, resmiPortalEtiketi, resmiPortalUrl } from "@/lib/filtre";
 import { gecmisPuanBul } from "@/lib/gecmisPuanlar";
 import { getIlanById } from "@/lib/ilanlar";
@@ -65,7 +65,7 @@ export async function generateMetadata({
   }
   const baslik = ilan.kadro_unvani ?? ilan.baslik;
   return {
-    title: `${ilan.kurum_adi} — ${baslik} | KPSS İlan Platformu`,
+    title: `${ilan.kurum_adi} — ${baslik} | Kamu Rota`,
     description: `${ilan.kurum_adi} (${ilan.egitim_duzeyi ?? "KPSS"} · ${ilan.puan_turu ?? "KPSS"}) kamu personel alım ilanı. Son başvuru: ${formatTarih(ilan.son_basvuru_tarihi)}.`,
   };
 }
@@ -108,33 +108,24 @@ export default async function IlanDetayPage({
   ];
 
   return (
-    <div className="min-h-screen bg-slate-50 transition-colors dark:bg-slate-950">
-      <header className="border-b border-slate-200/80 bg-white dark:border-slate-800 dark:bg-slate-900">
-        <div className="mx-auto flex max-w-5xl items-center justify-between gap-4 px-4 py-4 sm:px-6">
-          <div className="flex items-center gap-3">
-            <Link
-              href="/"
-              className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
-            >
-              ← Tüm İlanlar
-            </Link>
-            <Link
-              href="/harita"
-              className="hidden items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-600 transition hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 dark:hover:bg-slate-800 sm:inline-flex"
-            >
-              Türkiye Haritası
-            </Link>
-          </div>
-          <TemaSecici />
-        </div>
-      </header>
+    <div className="min-h-screen bg-[#F6F1E7] transition-colors dark:bg-[#131715]">
+      <UstMenu aktifSayfa="detay" />
 
       <main className="mx-auto max-w-5xl space-y-6 px-4 py-6 sm:px-6 lg:py-8">
+        <div>
+          <Link
+            href="/"
+            className="inline-flex items-center gap-1.5 rounded-xl border border-[#DDD3C3] bg-[#FFFDF9] px-3.5 py-1.5 text-xs font-semibold text-[#3C4640] transition hover:bg-[#F2EBE0] dark:border-[#262E2A] dark:bg-[#191F1C] dark:text-[#DFD8CC] dark:hover:bg-[#232B27]"
+          >
+            ← Tüm İlanlara Dön
+          </Link>
+        </div>
+
         {/* İlan Üst Kartı */}
-        <section className="rounded-2xl border border-slate-200/90 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+        <section className="rounded-2xl border border-[#E5DDD0] bg-[#FFFDF9] p-6 shadow-xs dark:border-[#262E2A] dark:bg-[#191F1C]">
           <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
             <div className="min-w-0">
-              <p className="text-xs font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">
+              <p className="text-xs font-bold uppercase tracking-wider text-[#1D5C4B] dark:text-[#66C3A6]">
                 {ilan.kurum_adi}
               </p>
               <h1 className="mt-1.5 text-xl font-bold leading-snug text-slate-900 dark:text-slate-100 sm:text-2xl">
@@ -187,7 +178,7 @@ export default async function IlanDetayPage({
                 href={portalUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 rounded-xl bg-indigo-600 px-4 py-2 text-xs font-semibold text-white shadow-sm transition hover:bg-indigo-700 dark:bg-indigo-500 dark:hover:bg-indigo-600"
+                className="inline-flex items-center gap-1.5 rounded-xl bg-[#1D5C4B] px-4 py-2 text-xs font-semibold text-[#FAF6EE] shadow-xs transition hover:bg-[#164A3C] dark:bg-[#24735D] dark:hover:bg-[#2C8A70]"
               >
                 {portalEtiketi}
                 <svg className="h-3.5 w-3.5" viewBox="0 0 20 20" fill="currentColor">

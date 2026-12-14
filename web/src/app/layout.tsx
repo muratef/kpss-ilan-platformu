@@ -2,9 +2,9 @@ import type { Metadata } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "KPSS İlan Eşleştirme Platformu",
+  title: "Kamu Rota — KPSS İlan Eşleştirme Platformu",
   description:
-    "KPSS puanı ile personel alımı yapan güncel kamu ilanlarını profilinize göre akıllıca eşleştirin.",
+    "Kariyer Kapısı, Resmî Gazete ve SBB üzerindeki güncel KPSS personel alım ilanlarını profilinize göre akıllıca eşleştirin.",
 };
 
 const TEMA_BASLANGIC_SCRIPT = `
@@ -27,7 +27,7 @@ export default function RootLayout({
       <head>
         <script dangerouslySetInnerHTML={{ __html: TEMA_BASLANGIC_SCRIPT }} />
       </head>
-      <body className="min-h-screen bg-slate-50 text-slate-900 antialiased selection:bg-indigo-100 selection:text-indigo-900 dark:bg-slate-950 dark:text-slate-100 dark:selection:bg-indigo-500/30 dark:selection:text-indigo-200">
+      <body className="min-h-screen bg-[#F6F1E7] text-[#1E2421] antialiased selection:bg-[#D8ECE4] selection:text-[#144336] dark:bg-[#131715] dark:text-[#EDE8DF] dark:selection:bg-[#1D5C4B]/45 dark:selection:text-[#D5EFE5]">
         {children}
       </body>
     </html>
