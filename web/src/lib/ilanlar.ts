@@ -103,3 +103,33 @@ export async function getIlanlar(): Promise<IlanVerisi> {
     return { ilanlar: [], kaynak: "json", hata: `İlan verisi okunamadı: ${message}` };
   }
 }
+
+/** Tek bir ilanı `id` veya `ilan_hash` değerine göre getirir (paylaşılabilir /ilan/[id] sayfası için). */
+export async function getIlanById(rawId: string): Promise<Ilan | null> {
+  const id = decodeURIComponent(rawId).trim();
+  if (!id) return null;
+
+  if (hasSupabaseEnv()) {
+    try {
+      const supabase = createSupabaseClient();
+      const isUuid =
+        /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id);
+      const query = isUuid
+        ? supabase.from("ilanlar").select("*").eq("id", id).maybeSingle()
+        : supabase.from("ilanlar").select("*").eq("ilan_hash", id).maybeSingle();
+      const { data, error } = await query;
+      if (!error && data) {
+        return normalize(data as Record<string, unknown>, 0);
+      }
+    } catch {
+      // Yedek JSON okumaya düş
+    }
+  }
+
+  try {
+    const all = await fetchFromJson();
+    return all.find((item) => item.id === id || item.ilan_hash === id) ?? null;
+  } catch {
+    return null;
+  }
+}

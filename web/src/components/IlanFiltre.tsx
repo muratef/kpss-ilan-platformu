@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 
 import IlanDetayModal from "@/components/IlanDetayModal";
@@ -88,16 +89,20 @@ interface Props {
 
 export default function IlanFiltre({ ilanlar, kaynak, hata, initialBugun }: Props) {
   const [filtre, setFiltre] = useState<FiltreDurumu>(VARSAYILAN_FILTRE);
+  const [taslakFiltre, setTaslakFiltre] = useState<FiltreDurumu>(VARSAYILAN_FILTRE);
   const [favoriler, setFavoriler] = useState<Set<string>>(() => new Set());
   const [hydrated, setHydrated] = useState(false);
   const [seciliIlan, setSeciliIlan] = useState<Ilan | null>(null);
   const [uyumSekmesi, setUyumSekmesi] = useState<UyumSekmesi>("uyanlar");
+  const [kopyalananId, setKopyalananId] = useState<string | null>(null);
 
   useEffect(() => {
     try {
       const storedProfil = window.localStorage.getItem(PROFIL_STORAGE_KEY);
       if (storedProfil) {
-        setFiltre(sanitizeStoredFiltre(JSON.parse(storedProfil)));
+        const yuklenen = sanitizeStoredFiltre(JSON.parse(storedProfil));
+        setFiltre(yuklenen);
+        setTaslakFiltre(yuklenen);
       }
       const storedFavoriler = window.localStorage.getItem(FAVORI_STORAGE_KEY);
       if (storedFavoriler) {
@@ -249,11 +254,22 @@ export default function IlanFiltre({ ilanlar, kaynak, hata, initialBugun }: Prop
     [ilanlar]
   );
 
-  const guncelle = <K extends keyof FiltreDurumu>(key: K, value: FiltreDurumu[K]) =>
+  const taslakGuncelle = <K extends keyof FiltreDurumu>(key: K, value: FiltreDurumu[K]) =>
+    setTaslakFiltre((prev) => ({ ...prev, [key]: value }));
+
+  const anlikGuncelle = <K extends keyof FiltreDurumu>(key: K, value: FiltreDurumu[K]) => {
     setFiltre((prev) => ({ ...prev, [key]: value }));
+    setTaslakFiltre((prev) => ({ ...prev, [key]: value }));
+  };
+
+  const filtreleriUygula = () => {
+    setFiltre(taslakFiltre);
+    setUyumSekmesi("uyanlar");
+  };
 
   const filtreleriSifirla = () => {
     setFiltre(VARSAYILAN_FILTRE);
+    setTaslakFiltre(VARSAYILAN_FILTRE);
     setUyumSekmesi("uyanlar");
     try {
       window.localStorage.removeItem(PROFIL_STORAGE_KEY);
@@ -261,6 +277,28 @@ export default function IlanFiltre({ ilanlar, kaynak, hata, initialBugun }: Prop
       // Yoksay
     }
   };
+
+  const linkKopyala = async (ilan: Ilan) => {
+    const url = `${window.location.origin}/ilan/${encodeURIComponent(ilan.id)}`;
+    try {
+      await navigator.clipboard.writeText(url);
+      setKopyalananId(ilan.id);
+      window.setTimeout(() => {
+        setKopyalananId((prev) => (prev === ilan.id ? null : prev));
+      }, 1800);
+    } catch {
+      // Pano erişimi yoksa sessizce yoksay
+    }
+  };
+
+  const uygulanmamisDegisiklikVar =
+    taslakFiltre.egitim !== filtre.egitim ||
+    taslakFiltre.puanTuru !== filtre.puanTuru ||
+    taslakFiltre.adayPuani !== filtre.adayPuani ||
+    taslakFiltre.sehir !== filtre.sehir ||
+    taslakFiltre.arama !== filtre.arama ||
+    taslakFiltre.suresiDolanlariGizle !== filtre.suresiDolanlariGizle ||
+    taslakFiltre.sadeceKaydedilenler !== filtre.sadeceKaydedilenler;
 
   const toggleFavori = (kaynakUrl: string) => {
     setFavoriler((prev) => {
@@ -281,7 +319,8 @@ export default function IlanFiltre({ ilanlar, kaynak, hata, initialBugun }: Prop
     filtre.sehir !== VARSAYILAN_FILTRE.sehir ||
     filtre.arama !== VARSAYILAN_FILTRE.arama ||
     filtre.suresiDolanlariGizle !== VARSAYILAN_FILTRE.suresiDolanlariGizle ||
-    filtre.sadeceKaydedilenler !== VARSAYILAN_FILTRE.sadeceKaydedilenler;
+    filtre.sadeceKaydedilenler !== VARSAYILAN_FILTRE.sadeceKaydedilenler ||
+    uygulanmamisDegisiklikVar;
 
   return (
     <div className="space-y-6">
@@ -374,7 +413,10 @@ export default function IlanFiltre({ ilanlar, kaynak, hata, initialBugun }: Prop
 
           <form
             className="mt-4 space-y-3.5"
-            onSubmit={(e) => e.preventDefault()}
+            onSubmit={(e) => {
+              e.preventDefault();
+              filtreleriUygula();
+            }}
             aria-label="İlan filtreleri"
           >
             <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-1">
@@ -384,8 +426,8 @@ export default function IlanFiltre({ ilanlar, kaynak, hata, initialBugun }: Prop
                 </span>
                 <select
                   name="egitim"
-                  value={filtre.egitim}
-                  onChange={(e) => guncelle("egitim", e.target.value as EgitimFiltresi)}
+                  value={taslakFiltre.egitim}
+                  onChange={(e) => taslakGuncelle("egitim", e.target.value as EgitimFiltresi)}
                   className="mt-1 w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-800 transition focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-200 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100 dark:focus:border-indigo-400 dark:focus:ring-indigo-500/30"
                 >
                   {EGITIM_SECENEKLERI.map((s) => (
@@ -402,8 +444,8 @@ export default function IlanFiltre({ ilanlar, kaynak, hata, initialBugun }: Prop
                 </span>
                 <select
                   name="puanTuru"
-                  value={filtre.puanTuru}
-                  onChange={(e) => guncelle("puanTuru", e.target.value as PuanFiltresi)}
+                  value={taslakFiltre.puanTuru}
+                  onChange={(e) => taslakGuncelle("puanTuru", e.target.value as PuanFiltresi)}
                   className="mt-1 w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-800 transition focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-200 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100 dark:focus:border-indigo-400 dark:focus:ring-indigo-500/30"
                 >
                   {PUAN_SECENEKLERI.map((s) => (
@@ -428,8 +470,8 @@ export default function IlanFiltre({ ilanlar, kaynak, hata, initialBugun }: Prop
                   max={100}
                   step="0.01"
                   placeholder="ör. 82,5"
-                  value={filtre.adayPuani}
-                  onChange={(e) => guncelle("adayPuani", e.target.value)}
+                  value={taslakFiltre.adayPuani}
+                  onChange={(e) => taslakGuncelle("adayPuani", e.target.value)}
                   className="mt-1 w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-800 transition placeholder:text-slate-400 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-200 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100 dark:placeholder:text-slate-500 dark:focus:border-indigo-400 dark:focus:ring-indigo-500/30"
                 />
                 <span className="mt-1 block text-[11px] text-slate-500 dark:text-slate-400">
@@ -446,8 +488,8 @@ export default function IlanFiltre({ ilanlar, kaynak, hata, initialBugun }: Prop
                   type="text"
                   list="sehir-listesi"
                   placeholder="ör. İstanbul"
-                  value={filtre.sehir}
-                  onChange={(e) => guncelle("sehir", e.target.value)}
+                  value={taslakFiltre.sehir}
+                  onChange={(e) => taslakGuncelle("sehir", e.target.value)}
                   className="mt-1 w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-800 transition placeholder:text-slate-400 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-200 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100 dark:placeholder:text-slate-500 dark:focus:border-indigo-400 dark:focus:ring-indigo-500/30"
                 />
                 <datalist id="sehir-listesi">
@@ -466,8 +508,8 @@ export default function IlanFiltre({ ilanlar, kaynak, hata, initialBugun }: Prop
                 name="arama"
                 type="search"
                 placeholder="ör. Bilişim, YBS, 2025, 4429"
-                value={filtre.arama}
-                onChange={(e) => guncelle("arama", e.target.value)}
+                value={taslakFiltre.arama}
+                onChange={(e) => taslakGuncelle("arama", e.target.value)}
                 className="mt-1 w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-800 transition placeholder:text-slate-400 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-200 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100 dark:placeholder:text-slate-500 dark:focus:border-indigo-400 dark:focus:ring-indigo-500/30"
               />
             </label>
@@ -477,8 +519,8 @@ export default function IlanFiltre({ ilanlar, kaynak, hata, initialBugun }: Prop
                 <input
                   name="suresiDolanlariGizle"
                   type="checkbox"
-                  checked={filtre.suresiDolanlariGizle}
-                  onChange={(e) => guncelle("suresiDolanlariGizle", e.target.checked)}
+                  checked={taslakFiltre.suresiDolanlariGizle}
+                  onChange={(e) => taslakGuncelle("suresiDolanlariGizle", e.target.checked)}
                   className="h-4 w-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500 dark:border-slate-600 dark:bg-slate-900"
                 />
                 Süresi dolmuş ilanları gizle
@@ -489,8 +531,8 @@ export default function IlanFiltre({ ilanlar, kaynak, hata, initialBugun }: Prop
                   <input
                     name="sadeceKaydedilenler"
                     type="checkbox"
-                    checked={filtre.sadeceKaydedilenler}
-                    onChange={(e) => guncelle("sadeceKaydedilenler", e.target.checked)}
+                    checked={taslakFiltre.sadeceKaydedilenler}
+                    onChange={(e) => taslakGuncelle("sadeceKaydedilenler", e.target.checked)}
                     className="h-4 w-4 rounded border-slate-300 text-amber-500 focus:ring-amber-400 dark:border-slate-600 dark:bg-slate-900"
                   />
                   Sadece kaydettiklerim
@@ -501,7 +543,7 @@ export default function IlanFiltre({ ilanlar, kaynak, hata, initialBugun }: Prop
               </label>
             </div>
 
-            <div className="flex justify-start pt-1">
+            <div className="flex items-center justify-between gap-2.5 pt-2">
               <button
                 type="button"
                 onClick={filtreleriSifirla}
@@ -509,6 +551,21 @@ export default function IlanFiltre({ ilanlar, kaynak, hata, initialBugun }: Prop
                 className="rounded-xl border border-rose-600 bg-rose-600 px-3.5 py-2 text-xs font-semibold text-white shadow-sm transition hover:border-rose-700 hover:bg-rose-700 disabled:cursor-not-allowed disabled:opacity-45 dark:border-rose-500 dark:bg-rose-600 dark:hover:border-rose-400 dark:hover:bg-rose-500"
               >
                 Filtreleri Sıfırla
+              </button>
+
+              <button
+                type="submit"
+                data-testid="filtre-uygula-btn"
+                className={`relative inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl px-4 py-2 text-xs font-semibold text-white shadow-sm transition ${
+                  uygulanmamisDegisiklikVar
+                    ? "bg-indigo-600 ring-2 ring-indigo-300 hover:bg-indigo-700 dark:bg-indigo-500 dark:ring-indigo-400/50 dark:hover:bg-indigo-400"
+                    : "bg-indigo-600 hover:bg-indigo-700 dark:bg-indigo-500 dark:hover:bg-indigo-600"
+                }`}
+              >
+                {uygulanmamisDegisiklikVar && (
+                  <span className="h-2 w-2 rounded-full bg-amber-300" aria-hidden="true" />
+                )}
+                Filtreleri Uygula
               </button>
             </div>
           </form>
@@ -544,7 +601,7 @@ export default function IlanFiltre({ ilanlar, kaynak, hata, initialBugun }: Prop
             <div className="inline-flex rounded-xl bg-slate-100 p-1 dark:bg-slate-800">
               <button
                 type="button"
-                onClick={() => guncelle("sadeceKaydedilenler", false)}
+                onClick={() => anlikGuncelle("sadeceKaydedilenler", false)}
                 className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
                   !filtre.sadeceKaydedilenler
                     ? "bg-white text-slate-900 shadow-sm dark:bg-slate-900 dark:text-slate-100"
@@ -555,7 +612,7 @@ export default function IlanFiltre({ ilanlar, kaynak, hata, initialBugun }: Prop
               </button>
               <button
                 type="button"
-                onClick={() => guncelle("sadeceKaydedilenler", true)}
+                onClick={() => anlikGuncelle("sadeceKaydedilenler", true)}
                 className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
                   filtre.sadeceKaydedilenler
                     ? "bg-white text-amber-800 shadow-sm dark:bg-slate-900 dark:text-amber-300"
@@ -914,7 +971,7 @@ export default function IlanFiltre({ ilanlar, kaynak, hata, initialBugun }: Prop
                     </div>
 
                     {/* Kart Aksiyonları */}
-                    <div className="mt-4 flex gap-2.5 pt-1">
+                    <div className="mt-4 flex items-center gap-2 pt-1">
                       <button
                         type="button"
                         onClick={() => setSeciliIlan(ilan)}
@@ -937,6 +994,37 @@ export default function IlanFiltre({ ilanlar, kaynak, hata, initialBugun }: Prop
                           />
                         </svg>
                       </a>
+                      <button
+                        type="button"
+                        onClick={() => linkKopyala(ilan)}
+                        title="Paylaşılabilir ilan linkini kopyala"
+                        aria-label="Paylaşılabilir ilan linkini kopyala"
+                        className={`shrink-0 rounded-xl border px-2.5 py-2 text-xs font-semibold transition ${
+                          kopyalananId === ilan.id
+                            ? "border-emerald-300 bg-emerald-50 text-emerald-700 dark:border-emerald-500/40 dark:bg-emerald-500/15 dark:text-emerald-300"
+                            : "border-slate-300 bg-white text-slate-600 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700"
+                        }`}
+                      >
+                        {kopyalananId === ilan.id ? "✓" : (
+                          <svg className="h-3.5 w-3.5" viewBox="0 0 20 20" fill="currentColor">
+                            <path d="M13 4.5a2.5 2.5 0 1 1 .702 1.737L6.97 9.604a2.518 2.518 0 0 1 0 .792l6.733 3.367a2.5 2.5 0 1 1-.671 1.341l-6.733-3.367a2.5 2.5 0 1 1 0-3.475l6.733-3.366A2.52 2.52 0 0 1 13 4.5Z" />
+                          </svg>
+                        )}
+                      </button>
+                      <Link
+                        href={`/ilan/${encodeURIComponent(ilan.id)}`}
+                        title="İlanın kendi sayfasını aç"
+                        aria-label="İlanın kendi sayfasını aç"
+                        className="shrink-0 rounded-xl border border-slate-300 bg-white px-2.5 py-2 text-xs font-semibold text-slate-600 transition hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700"
+                      >
+                        <svg className="h-3.5 w-3.5" viewBox="0 0 20 20" fill="currentColor">
+                          <path
+                            fillRule="evenodd"
+                            d="M5.22 14.78a.75.75 0 0 0 1.06 0l7.22-7.22v5.69a.75.75 0 0 0 1.5 0v-7.5a.75.75 0 0 0-.75-.75h-7.5a.75.75 0 0 0 0 1.5h5.69l-7.22 7.22a.75.75 0 0 0 0 1.06Z"
+                            clipRule="evenodd"
+                          />
+                        </svg>
+                      </Link>
                     </div>
                   </li>
                 );
