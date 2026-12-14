@@ -15,6 +15,7 @@ create table if not exists public.ilanlar (
   nitelik_kodlari text[] not null default '{}',
   sehir text,
   son_basvuru_tarihi date,
+  kaynak text not null default 'SBB Kamu İlan',
   kaynak_url text not null,
   ilan_hash text unique,
   ham_metin text,
@@ -25,11 +26,14 @@ create table if not exists public.ilanlar (
 alter table public.ilanlar add column if not exists kadro_unvani text;
 alter table public.ilanlar add column if not exists mezuniyet_bolumleri text[] not null default '{}';
 
--- 3. Aşama: SBB oturum linki yerine kararlı tekilleştirme anahtarı
+-- 3. Aşama: SBB oturum linki yerine kararlı tekilleştirme anahtarı ve çoklu kaynak
 alter table public.ilanlar add column if not exists ilan_hash text;
+alter table public.ilanlar add column if not exists kaynak text not null default 'SBB Kamu İlan';
 alter table public.ilanlar drop constraint if exists ilanlar_kaynak_url_key;
 create unique index if not exists idx_ilanlar_ilan_hash
   on public.ilanlar (ilan_hash);
+create index if not exists idx_ilanlar_kaynak
+  on public.ilanlar (kaynak);
 
 -- Sık kullanılan filtreleme ve sıralama alanları için indeksler
 create index if not exists idx_ilanlar_son_basvuru_tarihi

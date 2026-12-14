@@ -62,6 +62,16 @@ export function resmiPortalUrl(ilan: Ilan): string {
   return ilan.kaynak_url;
 }
 
+export function resmiPortalEtiketi(ilan: Ilan): string {
+  if (ilan.kaynak === "Kariyer Kapısı" || ilan.kaynak_url.includes("kariyerkapisi.gov.tr")) {
+    return "Kariyer Kapısı İlanı";
+  }
+  if (ilan.kaynak === "Resmî Gazete" || ilan.kaynak_url.includes("resmigazete.gov.tr")) {
+    return "Resmî Gazete İlanı";
+  }
+  return "SBB Resmî Portalı";
+}
+
 export function puanKodlari(ilan: Ilan): string[] {
   return ilan.puan_turu
     ? ilan.puan_turu
@@ -175,6 +185,7 @@ function aramaMetni(ilan: Ilan): string {
       ilan.kurum_adi,
       ilan.baslik,
       ilan.kadro_unvani ?? "",
+      ilan.kaynak,
       ilan.sehir ?? "",
       ilan.puan_turu ?? "",
       ilan.nitelik_kodlari.join(" "),

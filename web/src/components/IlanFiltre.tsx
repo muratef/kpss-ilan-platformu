@@ -3,21 +3,26 @@
 import { useEffect, useMemo, useState } from "react";
 
 import IlanDetayModal from "@/components/IlanDetayModal";
+import { degerlendirIlan, type EslestirmeDurumu } from "@/lib/eslestirme";
 import {
   VARSAYILAN_FILTRE,
-  filtreleIlanlar,
   hesaplaOzetIstatistikler,
   ilanAnahtari,
   kalanGun,
   parseAdayPuani,
   puanKodlari,
+  resmiPortalEtiketi,
   resmiPortalUrl,
   sanitizeStoredFiltre,
+  trNormalize,
   type EgitimFiltresi,
   type FiltreDurumu,
   type PuanFiltresi,
 } from "@/lib/filtre";
+import { gecmisPuanBul, gecmisPuanKiyasla } from "@/lib/gecmisPuanlar";
 import type { Ilan, VeriKaynagi } from "@/types/ilan";
+
+type UyumSekmesi = "uyanlar" | "uygun" | "kontrol" | "uymadi";
 
 const PROFIL_STORAGE_KEY = "kpss_ilan_profil_v1";
 const FAVORI_STORAGE_KEY = "kpss_ilan_favoriler_v1";
@@ -34,6 +39,38 @@ const EGITIM_ROZET: Record<string, string> = {
     "bg-emerald-50 text-emerald-800 ring-emerald-200/80 dark:bg-emerald-500/15 dark:text-emerald-300 dark:ring-emerald-400/30",
   Karma:
     "bg-violet-50 text-violet-800 ring-violet-200/80 dark:bg-violet-500/15 dark:text-violet-300 dark:ring-violet-400/30",
+};
+
+const KAYNAK_ROZET: Record<string, string> = {
+  "Kariyer Kapısı":
+    "bg-teal-50 text-teal-800 ring-teal-200/80 dark:bg-teal-500/15 dark:text-teal-300 dark:ring-teal-400/30",
+  "Resmî Gazete":
+    "bg-rose-50 text-rose-800 ring-rose-200/80 dark:bg-rose-500/15 dark:text-rose-300 dark:ring-rose-400/30",
+  "SBB Kamu İlan":
+    "bg-slate-100 text-slate-700 ring-slate-200/80 dark:bg-slate-800 dark:text-slate-300 dark:ring-slate-700",
+};
+
+const DURUM_ROZET: Record<Exclude<EslestirmeDurumu, "notr">, string> = {
+  uygun:
+    "bg-emerald-50 text-emerald-800 ring-emerald-300/80 dark:bg-emerald-500/15 dark:text-emerald-300 dark:ring-emerald-400/35",
+  kontrol:
+    "bg-amber-50 text-amber-800 ring-amber-300/80 dark:bg-amber-500/15 dark:text-amber-300 dark:ring-amber-400/35",
+  uymadi:
+    "bg-rose-50 text-rose-800 ring-rose-300/80 dark:bg-rose-500/15 dark:text-rose-300 dark:ring-rose-400/35",
+};
+
+const DURUM_KART_KENAR: Record<EslestirmeDurumu, string> = {
+  uygun: "border-l-4 border-l-emerald-500 dark:border-l-emerald-400",
+  kontrol: "border-l-4 border-l-amber-400 dark:border-l-amber-400",
+  uymadi: "border-l-4 border-l-rose-500/80 dark:border-l-rose-400/80",
+  notr: "",
+};
+
+const DURUM_SIRA: Record<EslestirmeDurumu, number> = {
+  uygun: 0,
+  kontrol: 1,
+  notr: 2,
+  uymadi: 3,
 };
 
 function formatTarih(iso: string | null): string {
@@ -54,6 +91,7 @@ export default function IlanFiltre({ ilanlar, kaynak, hata, initialBugun }: Prop
   const [favoriler, setFavoriler] = useState<Set<string>>(() => new Set());
   const [hydrated, setHydrated] = useState(false);
   const [seciliIlan, setSeciliIlan] = useState<Ilan | null>(null);
+  const [uyumSekmesi, setUyumSekmesi] = useState<UyumSekmesi>("uyanlar");
 
   useEffect(() => {
     try {
@@ -104,14 +142,103 @@ export default function IlanFiltre({ ilanlar, kaynak, hata, initialBugun }: Prop
     }
   }, [favoriler, hydrated]);
 
-  const sonuclar = useMemo(
-    () => filtreleIlanlar(ilanlar, filtre, initialBugun, favoriler),
-    [ilanlar, filtre, initialBugun, favoriler]
-  );
+  const adayPuaniNum = useMemo(() => parseAdayPuani(filtre.adayPuani), [filtre.adayPuani]);
+  const profilAktif =
+    filtre.egitim !== "Tümü" || filtre.puanTuru !== "Tümü" || adayPuaniNum !== null;
+
+  // Temel filtreler (süre, favori, şehir, arama) + her ilan için akıllı profil eşleştirme
+  const degerlendirilmisler = useMemo(() => {
+    const sehirSorgu = trNormalize(filtre.sehir);
+    const aramaTerimleri = trNormalize(filtre.arama).split(/\s+/).filter(Boolean);
+
+    return ilanlar
+      .filter((ilan) => {
+        if (
+          filtre.sadeceKaydedilenler &&
+          !favoriler.has(ilanAnahtari(ilan)) &&
+          !favoriler.has(ilan.kaynak_url)
+        ) {
+          return false;
+        }
+        if (
+          filtre.suresiDolanlariGizle &&
+          ilan.son_basvuru_tarihi &&
+          ilan.son_basvuru_tarihi < initialBugun
+        ) {
+          return false;
+        }
+        if (
+          sehirSorgu &&
+          !trNormalize(`${ilan.sehir ?? ""} ${ilan.kurum_adi}`).includes(sehirSorgu)
+        ) {
+          return false;
+        }
+        if (aramaTerimleri.length > 0) {
+          const metin = trNormalize(
+            [
+              ilan.kurum_adi,
+              ilan.baslik,
+              ilan.kadro_unvani ?? "",
+              ilan.kaynak,
+              ilan.sehir ?? "",
+              ilan.puan_turu ?? "",
+              ilan.nitelik_kodlari.join(" "),
+              ilan.mezuniyet_bolumleri.join(" "),
+              ilan.ham_metin ?? "",
+            ].join("\n")
+          );
+          if (!aramaTerimleri.every((t) => metin.includes(t))) return false;
+        }
+        return true;
+      })
+      .map((ilan) => ({
+        ilan,
+        eslestirme: degerlendirIlan(ilan, filtre),
+        gecmisPuan: gecmisPuanBul(ilan),
+      }))
+      .sort((a, b) => {
+        const siraFark = DURUM_SIRA[a.eslestirme.durum] - DURUM_SIRA[b.eslestirme.durum];
+        if (siraFark !== 0) return siraFark;
+        return (a.ilan.son_basvuru_tarihi ?? "9999").localeCompare(
+          b.ilan.son_basvuru_tarihi ?? "9999"
+        );
+      });
+  }, [ilanlar, filtre, initialBugun, favoriler]);
+
+  const uyumSayilari = useMemo(() => {
+    let uygun = 0;
+    let kontrol = 0;
+    let uymadi = 0;
+    for (const item of degerlendirilmisler) {
+      if (item.eslestirme.durum === "uygun") uygun += 1;
+      else if (item.eslestirme.durum === "kontrol") kontrol += 1;
+      else if (item.eslestirme.durum === "uymadi") uymadi += 1;
+    }
+    return { uygun, kontrol, uymadi, uyanlar: uygun + kontrol };
+  }, [degerlendirilmisler]);
+
+  const sonuclar = useMemo(() => {
+    if (!profilAktif) return degerlendirilmisler;
+    if (uyumSekmesi === "uygun") {
+      return degerlendirilmisler.filter((x) => x.eslestirme.durum === "uygun");
+    }
+    if (uyumSekmesi === "kontrol") {
+      return degerlendirilmisler.filter((x) => x.eslestirme.durum === "kontrol");
+    }
+    if (uyumSekmesi === "uymadi") {
+      return degerlendirilmisler.filter((x) => x.eslestirme.durum === "uymadi");
+    }
+    return degerlendirilmisler.filter((x) => x.eslestirme.durum !== "uymadi");
+  }, [degerlendirilmisler, profilAktif, uyumSekmesi]);
 
   const ozet = useMemo(
-    () => hesaplaOzetIstatistikler(ilanlar, sonuclar.length, initialBugun),
-    [ilanlar, sonuclar.length, initialBugun]
+    () =>
+      hesaplaOzetIstatistikler(
+        ilanlar,
+        profilAktif ? uyumSayilari.uyanlar : degerlendirilmisler.length,
+        initialBugun
+      ),
+    [ilanlar, profilAktif, uyumSayilari.uyanlar, degerlendirilmisler.length, initialBugun]
   );
 
   const sehirler = useMemo(
@@ -122,13 +249,12 @@ export default function IlanFiltre({ ilanlar, kaynak, hata, initialBugun }: Prop
     [ilanlar]
   );
 
-  const adayPuaniNum = useMemo(() => parseAdayPuani(filtre.adayPuani), [filtre.adayPuani]);
-
   const guncelle = <K extends keyof FiltreDurumu>(key: K, value: FiltreDurumu[K]) =>
     setFiltre((prev) => ({ ...prev, [key]: value }));
 
   const filtreleriSifirla = () => {
     setFiltre(VARSAYILAN_FILTRE);
+    setUyumSekmesi("uyanlar");
     try {
       window.localStorage.removeItem(PROFIL_STORAGE_KEY);
     } catch {
@@ -444,6 +570,80 @@ export default function IlanFiltre({ ilanlar, kaynak, hata, initialBugun }: Prop
             </div>
           </div>
 
+          {profilAktif && (
+            <div
+              role="tablist"
+              aria-label="Profil uyumluluk sekmeleri"
+              className="mb-4 flex flex-wrap items-center gap-2"
+            >
+              {(
+                [
+                  {
+                    key: "uyanlar",
+                    label: "Profilime Uyanlar",
+                    count: uyumSayilari.uyanlar,
+                    aktifCls:
+                      "border-indigo-500 bg-indigo-600 text-white shadow-sm dark:border-indigo-400 dark:bg-indigo-500",
+                    pasifCls:
+                      "border-slate-200 bg-white text-slate-700 hover:bg-slate-50 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300 dark:hover:bg-slate-800",
+                  },
+                  {
+                    key: "uygun",
+                    label: "✓ Tam Uygun",
+                    count: uyumSayilari.uygun,
+                    aktifCls:
+                      "border-emerald-600 bg-emerald-600 text-white shadow-sm dark:border-emerald-500 dark:bg-emerald-600",
+                    pasifCls:
+                      "border-emerald-200 bg-emerald-50/70 text-emerald-800 hover:bg-emerald-100/70 dark:border-emerald-500/30 dark:bg-emerald-500/10 dark:text-emerald-300 dark:hover:bg-emerald-500/20",
+                  },
+                  {
+                    key: "kontrol",
+                    label: "! Kontrol Et",
+                    count: uyumSayilari.kontrol,
+                    aktifCls:
+                      "border-amber-500 bg-amber-500 text-white shadow-sm dark:border-amber-400 dark:bg-amber-500",
+                    pasifCls:
+                      "border-amber-200 bg-amber-50/70 text-amber-800 hover:bg-amber-100/70 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-300 dark:hover:bg-amber-500/20",
+                  },
+                  {
+                    key: "uymadi",
+                    label: "✕ Uymayanlar",
+                    count: uyumSayilari.uymadi,
+                    aktifCls:
+                      "border-rose-600 bg-rose-600 text-white shadow-sm dark:border-rose-500 dark:bg-rose-600",
+                    pasifCls:
+                      "border-rose-200 bg-rose-50/70 text-rose-800 hover:bg-rose-100/70 dark:border-rose-500/30 dark:bg-rose-500/10 dark:text-rose-300 dark:hover:bg-rose-500/20",
+                  },
+                ] as const
+              ).map((sekme) => {
+                const aktif = uyumSekmesi === sekme.key;
+                return (
+                  <button
+                    key={sekme.key}
+                    type="button"
+                    role="tab"
+                    aria-selected={aktif}
+                    onClick={() => setUyumSekmesi(sekme.key)}
+                    className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-semibold transition ${
+                      aktif ? sekme.aktifCls : sekme.pasifCls
+                    }`}
+                  >
+                    <span>{sekme.label}</span>
+                    <span
+                      className={`rounded-full px-1.5 py-0.5 text-[11px] font-bold tabular-nums ${
+                        aktif
+                          ? "bg-white/20 text-white"
+                          : "bg-white/80 text-current dark:bg-slate-950/50"
+                      }`}
+                    >
+                      {sekme.count}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          )}
+
           {sonuclar.length === 0 ? (
             <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-10 text-center dark:border-slate-700 dark:bg-slate-900">
               <p className="text-sm font-medium text-slate-700 dark:text-slate-200">
@@ -464,7 +664,7 @@ export default function IlanFiltre({ ilanlar, kaynak, hata, initialBugun }: Prop
             </div>
           ) : (
             <ul className="grid min-w-0 gap-4 xl:grid-cols-2">
-              {sonuclar.map((ilan) => {
+              {sonuclar.map(({ ilan, eslestirme, gecmisPuan }) => {
                 const anahtar = ilanAnahtari(ilan);
                 const portalUrl = resmiPortalUrl(ilan);
                 const kalan = kalanGun(ilan.son_basvuru_tarihi, initialBugun);
@@ -473,12 +673,13 @@ export default function IlanFiltre({ ilanlar, kaynak, hata, initialBugun }: Prop
                 const etiketler = [...ilan.nitelik_kodlari, ...ilan.mezuniyet_bolumleri];
                 const gorunenEtiketler = etiketler.slice(0, 3);
                 const fazlaEtiket = etiketler.length - gorunenEtiketler.length;
+                const puanKiyas = gecmisPuanKiyasla(adayPuaniNum, gecmisPuan);
 
                 return (
                   <li
                     key={anahtar}
                     data-testid="ilan-karti"
-                    className="flex min-w-0 flex-col justify-between rounded-2xl border border-slate-200/90 bg-white p-5 shadow-sm transition hover:-translate-y-0.5 hover:border-indigo-200 hover:shadow-md dark:border-slate-800 dark:bg-slate-900 dark:hover:border-indigo-500/40"
+                    className={`flex min-w-0 flex-col justify-between rounded-2xl border border-slate-200/90 bg-white p-5 shadow-sm transition hover:-translate-y-0.5 hover:border-indigo-200 hover:shadow-md dark:border-slate-800 dark:bg-slate-900 dark:hover:border-indigo-500/40 ${DURUM_KART_KENAR[eslestirme.durum]}`}
                   >
                     <div className="min-w-0">
                       {/* 1. Kurum Adı, Başlık ve Favori Butonu */}
@@ -524,8 +725,29 @@ export default function IlanFiltre({ ilanlar, kaynak, hata, initialBugun }: Prop
                         </button>
                       </div>
 
-                      {/* 2. Renk Kodlu Rozetler (Eğitim + Puan Türü + Puan Durumu) */}
+                      {/* 2. Renk Kodlu Rozetler (Uyumluluk + Kaynak + Eğitim + Puan Türü + Puan Durumu) */}
                       <div className="mt-3.5 flex flex-wrap items-center gap-1.5">
+                        {eslestirme.durum !== "notr" && (
+                          <span
+                            data-testid={`uyum-rozet-${eslestirme.durum}`}
+                            className={`rounded-full px-2.5 py-0.5 text-xs font-bold ring-1 ${DURUM_ROZET[eslestirme.durum]}`}
+                          >
+                            {eslestirme.durum === "uygun"
+                              ? "✓ Uygun"
+                              : eslestirme.durum === "kontrol"
+                                ? "! Kontrol Et"
+                                : "✕ Uymadı"}
+                          </span>
+                        )}
+
+                        <span
+                          className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ring-1 ${
+                            KAYNAK_ROZET[ilan.kaynak] ?? KAYNAK_ROZET["SBB Kamu İlan"]
+                          }`}
+                        >
+                          {ilan.kaynak}
+                        </span>
+
                         {ilan.egitim_duzeyi && (
                           <span
                             className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ring-1 ${EGITIM_ROZET[ilan.egitim_duzeyi]}`}
@@ -534,7 +756,7 @@ export default function IlanFiltre({ ilanlar, kaynak, hata, initialBugun }: Prop
                           </span>
                         )}
 
-                        {kodlar.map((kod) => (
+                        {kodlar.slice(0, 4).map((kod) => (
                           <span
                             key={kod}
                             className="rounded-full bg-indigo-50 px-2.5 py-0.5 text-xs font-semibold text-indigo-700 ring-1 ring-indigo-200/80 dark:bg-indigo-500/15 dark:text-indigo-300 dark:ring-indigo-400/30"
@@ -542,6 +764,11 @@ export default function IlanFiltre({ ilanlar, kaynak, hata, initialBugun }: Prop
                             {kod}
                           </span>
                         ))}
+                        {kodlar.length > 4 && (
+                          <span className="rounded-full bg-indigo-50/70 px-2 py-0.5 text-xs font-semibold text-indigo-700 ring-1 ring-indigo-200/70 dark:bg-indigo-500/15 dark:text-indigo-300 dark:ring-indigo-400/30">
+                            +{kodlar.length - 4}
+                          </span>
+                        )}
 
                         {adayPuaniNum !== null ? (
                           ilan.taban_puan === null ? (
@@ -567,6 +794,59 @@ export default function IlanFiltre({ ilanlar, kaynak, hata, initialBugun }: Prop
                           </span>
                         )}
                       </div>
+
+                      {/* 2b. Akıllı Uyumluluk Gerekçesi & Geçmiş ÖSYM Referansı */}
+                      {(eslestirme.durum !== "notr" || gecmisPuan) && (
+                        <div className="mt-3 space-y-1.5 rounded-xl bg-slate-50/90 px-3 py-2 text-[11px] ring-1 ring-slate-200/70 dark:bg-slate-950/60 dark:ring-slate-800">
+                          {eslestirme.durum !== "notr" && (
+                            <p
+                              className={`font-medium ${
+                                eslestirme.durum === "uygun"
+                                  ? "text-emerald-700 dark:text-emerald-300"
+                                  : eslestirme.durum === "kontrol"
+                                    ? "text-amber-800 dark:text-amber-300"
+                                    : "text-rose-700 dark:text-rose-300"
+                              }`}
+                            >
+                              {eslestirme.ozetNeden}
+                            </p>
+                          )}
+
+                          {gecmisPuan && (
+                            <div className="flex flex-wrap items-center justify-between gap-1.5 text-slate-600 dark:text-slate-400">
+                              <span className="inline-flex items-center gap-1 font-medium">
+                                <span className="text-indigo-500 dark:text-indigo-400">★</span>
+                                Geçmiş 4/B:{" "}
+                                <strong className="font-semibold text-slate-800 tabular-nums dark:text-slate-200">
+                                  {gecmisPuan.sozlesmeliMin.toLocaleString("tr-TR")}
+                                </strong>
+                                {gecmisPuan.osymMin !== null && (
+                                  <>
+                                    {" "}
+                                    · ÖSYM:{" "}
+                                    <strong className="font-semibold text-slate-800 tabular-nums dark:text-slate-200">
+                                      {gecmisPuan.osymMin.toLocaleString("tr-TR")}
+                                    </strong>
+                                  </>
+                                )}
+                              </span>
+                              {puanKiyas && (
+                                <span
+                                  className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${
+                                    puanKiyas.durum === "guclu"
+                                      ? "bg-emerald-100 text-emerald-800 dark:bg-emerald-500/20 dark:text-emerald-300"
+                                      : puanKiyas.durum === "sinirda"
+                                        ? "bg-amber-100 text-amber-800 dark:bg-amber-500/20 dark:text-amber-300"
+                                        : "bg-rose-100 text-rose-800 dark:bg-rose-500/20 dark:text-rose-300"
+                                  }`}
+                                >
+                                  {puanKiyas.etiket}
+                                </span>
+                              )}
+                            </div>
+                          )}
+                        </div>
+                      )}
 
                       {/* 3. Şehir ve Kalan Gün Sayacı */}
                       <div className="mt-3.5 flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-3 text-xs text-slate-600 dark:border-slate-800 dark:text-slate-400">
@@ -648,7 +928,7 @@ export default function IlanFiltre({ ilanlar, kaynak, hata, initialBugun }: Prop
                         rel="noopener noreferrer"
                         className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-700 transition hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
                       >
-                        SBB Resmî Portalı
+                        {resmiPortalEtiketi(ilan)}
                         <svg className="h-3.5 w-3.5" viewBox="0 0 20 20" fill="currentColor">
                           <path
                             fillRule="evenodd"
@@ -670,6 +950,8 @@ export default function IlanFiltre({ ilanlar, kaynak, hata, initialBugun }: Prop
         <IlanDetayModal
           ilan={seciliIlan}
           isFavori={favoriler.has(ilanAnahtari(seciliIlan)) || favoriler.has(seciliIlan.kaynak_url)}
+          eslestirme={degerlendirIlan(seciliIlan, filtre)}
+          adayPuani={adayPuaniNum}
           onToggleFavori={() => toggleFavori(ilanAnahtari(seciliIlan))}
           onClose={() => setSeciliIlan(null)}
         />

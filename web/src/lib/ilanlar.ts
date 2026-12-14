@@ -10,7 +10,9 @@ const EGITIM_DEGERLERI: EgitimDuzeyi[] = ["Ortaöğretim", "Ön Lisans", "Lisans
 
 function hasSupabaseEnv(): boolean {
   return Boolean(
-    process.env.NEXT_PUBLIC_SUPABASE_URL && process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
+    process.env.NEXT_PUBLIC_SUPABASE_URL &&
+      (process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY ||
+        process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY)
   );
 }
 
@@ -43,6 +45,7 @@ function normalize(raw: Record<string, unknown>, index: number): Ilan {
     mezuniyet_bolumleri: asStringArray(raw.mezuniyet_bolumleri),
     sehir: asNullableString(raw.sehir),
     son_basvuru_tarihi: asNullableString(raw.son_basvuru_tarihi),
+    kaynak: asNullableString(raw.kaynak) ?? "SBB Kamu İlan",
     kaynak_url: String(raw.kaynak_url ?? ""),
     ham_metin: asNullableString(raw.ham_metin),
     olusturulma_tarihi: String(raw.olusturulma_tarihi ?? ""),

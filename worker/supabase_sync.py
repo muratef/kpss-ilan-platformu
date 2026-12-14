@@ -13,6 +13,7 @@ import httpx
 BATCH_SIZE = 50
 UPSERT_COLUMNS = (
     "ilan_hash",
+    "kaynak",
     "kurum_adi",
     "baslik",
     "kadro_unvani",
@@ -45,9 +46,12 @@ def is_enabled() -> bool:
 def _headers(key: str, extra: dict[str, str] | None = None) -> dict[str, str]:
     base = {
         "apikey": key,
-        "Authorization": f"Bearer {key}",
         "Content-Type": "application/json",
     }
+    # Eski JWT (eyJ...) service_role anahtarları Authorization header ister;
+    # yeni nesil sb_secret_ anahtarları yalnızca apikey header'ı ile doğrulanır.
+    if not key.startswith("sb_"):
+        base["Authorization"] = f"Bearer {key}"
     if extra:
         base.update(extra)
     return base

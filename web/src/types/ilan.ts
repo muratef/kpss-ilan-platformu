@@ -13,6 +13,7 @@ export interface Ilan {
   mezuniyet_bolumleri: string[];
   sehir: string | null;
   son_basvuru_tarihi: string | null;
+  kaynak: string;
   kaynak_url: string;
   ham_metin: string | null;
   olusturulma_tarihi: string;

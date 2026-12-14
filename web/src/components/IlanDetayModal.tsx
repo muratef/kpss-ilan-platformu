@@ -2,7 +2,9 @@
 
 import { useEffect, useMemo } from "react";
 
-import { resmiPortalUrl } from "@/lib/filtre";
+import { type EslestirmeSonucu } from "@/lib/eslestirme";
+import { resmiPortalEtiketi, resmiPortalUrl } from "@/lib/filtre";
+import { gecmisPuanBul, gecmisPuanKiyasla } from "@/lib/gecmisPuanlar";
 import type { Ilan } from "@/types/ilan";
 
 const HIGHLIGHT_RE =
@@ -54,13 +56,27 @@ function HighlightedText({ text }: { text: string }) {
 interface IlanDetayModalProps {
   ilan: Ilan;
   isFavori: boolean;
+  eslestirme: EslestirmeSonucu;
+  adayPuani: number | null;
   onToggleFavori: () => void;
   onClose: () => void;
 }
 
+const DURUM_KUTU_STIL = {
+  uygun:
+    "border-emerald-200 bg-emerald-50/80 text-emerald-900 dark:border-emerald-500/30 dark:bg-emerald-500/10 dark:text-emerald-100",
+  kontrol:
+    "border-amber-200 bg-amber-50/80 text-amber-900 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-100",
+  uymadi:
+    "border-rose-200 bg-rose-50/80 text-rose-900 dark:border-rose-500/30 dark:bg-rose-500/10 dark:text-rose-100",
+  notr: "border-slate-200 bg-slate-50 text-slate-800 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-200",
+} as const;
+
 export default function IlanDetayModal({
   ilan,
   isFavori,
+  eslestirme,
+  adayPuani,
   onToggleFavori,
   onClose,
 }: IlanDetayModalProps) {
@@ -78,10 +94,16 @@ export default function IlanDetayModal({
   }, [onClose]);
 
   const paragraflar = useMemo(() => splitParagraphs(ilan.ham_metin), [ilan.ham_metin]);
+  const gecmisPuan = useMemo(() => gecmisPuanBul(ilan), [ilan]);
+  const puanKiyas = useMemo(
+    () => gecmisPuanKiyasla(adayPuani, gecmisPuan),
+    [adayPuani, gecmisPuan]
+  );
 
   const ozetSatirlari: [string, string][] = [
     ["Kurum", ilan.kurum_adi],
     ["Kadro / Unvan", ilan.kadro_unvani ?? ilan.baslik],
+    ["Kaynak", ilan.kaynak],
     ["Eğitim Düzeyi", ilan.egitim_duzeyi ?? "Belirtilmemiş"],
     ["Puan Türü", ilan.puan_turu ?? "Belirtilmemiş"],
     [
@@ -161,7 +183,7 @@ export default function IlanDetayModal({
               rel="noopener noreferrer"
               className="inline-flex items-center gap-1.5 rounded-lg bg-indigo-600 px-3.5 py-2 text-xs font-semibold text-white shadow-sm transition hover:bg-indigo-700 dark:bg-indigo-500 dark:hover:bg-indigo-600"
             >
-              SBB Resmî Portalı
+              {resmiPortalEtiketi(ilan)}
               <svg className="h-3.5 w-3.5" viewBox="0 0 20 20" fill="currentColor">
                 <path
                   fillRule="evenodd"
@@ -185,7 +207,104 @@ export default function IlanDetayModal({
         </div>
 
         {/* İçerik Alanı */}
-        <div className="custom-scrollbar overflow-y-auto p-5 sm:p-6">
+        <div className="custom-scrollbar space-y-5 overflow-y-auto p-5 sm:p-6">
+          {/* Profil Uyumluluk Analizi (Profil girildiyse) */}
+          {eslestirme.durum !== "notr" && (
+            <section
+              className={`rounded-xl border p-4 ${DURUM_KUTU_STIL[eslestirme.durum]}`}
+            >
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <h4 className="text-xs font-bold uppercase tracking-wider">
+                  Profil Uyumluluk Analizi
+                </h4>
+                <span className="rounded-full bg-white/80 px-2.5 py-0.5 text-xs font-bold shadow-xs dark:bg-slate-900/70">
+                  {eslestirme.durum === "uygun"
+                    ? "✓ Uygun"
+                    : eslestirme.durum === "kontrol"
+                      ? "! Kontrol Et"
+                      : "✕ Uymadı"}
+                </span>
+              </div>
+              {eslestirme.nedenler.length > 0 && (
+                <ul className="mt-2 space-y-1 text-xs leading-relaxed">
+                  {eslestirme.nedenler.map((neden) => (
+                    <li key={neden} className="flex items-start gap-1.5">
+                      <span className="mt-0.5">•</span>
+                      <span>{neden}</span>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </section>
+          )}
+
+          {/* Geçmiş Dönem ÖSYM / 4B Taban Puan Arşivi */}
+          {gecmisPuan && (
+            <section className="rounded-xl border border-indigo-200/80 bg-indigo-50/50 p-4 dark:border-indigo-500/25 dark:bg-indigo-500/10">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <h4 className="text-xs font-bold uppercase tracking-wider text-indigo-700 dark:text-indigo-300">
+                    Geçmiş Dönem KPSS Taban Puan Referansı
+                  </h4>
+                  <p className="mt-0.5 text-xs font-semibold text-slate-800 dark:text-slate-100">
+                    {gecmisPuan.baslik}{" "}
+                    <span className="font-normal text-slate-500 dark:text-slate-400">
+                      ({gecmisPuan.donem})
+                    </span>
+                  </p>
+                </div>
+                {puanKiyas && (
+                  <span
+                    className={`rounded-full px-2.5 py-0.5 text-xs font-bold ring-1 ${
+                      puanKiyas.durum === "guclu"
+                        ? "bg-emerald-50 text-emerald-700 ring-emerald-200 dark:bg-emerald-500/20 dark:text-emerald-300 dark:ring-emerald-400/30"
+                        : puanKiyas.durum === "sinirda"
+                          ? "bg-amber-50 text-amber-800 ring-amber-200 dark:bg-amber-500/20 dark:text-amber-300 dark:ring-amber-400/30"
+                          : "bg-rose-50 text-rose-700 ring-rose-200 dark:bg-rose-500/20 dark:text-rose-300 dark:ring-rose-400/30"
+                    }`}
+                  >
+                    {puanKiyas.etiket}
+                  </span>
+                )}
+              </div>
+
+              <div className="mt-3 grid grid-cols-1 gap-2.5 sm:grid-cols-3">
+                <div className="rounded-lg border border-indigo-100 bg-white/90 px-3 py-2 dark:border-slate-800 dark:bg-slate-900/80">
+                  <p className="text-[11px] font-medium text-slate-500 dark:text-slate-400">
+                    Merkezi ÖSYM Aralığı
+                  </p>
+                  <p className="mt-0.5 text-sm font-bold text-slate-900 tabular-nums dark:text-slate-100">
+                    {gecmisPuan.osymMin !== null && gecmisPuan.osymMax !== null
+                      ? `${gecmisPuan.osymMin.toLocaleString("tr-TR")} – ${gecmisPuan.osymMax.toLocaleString("tr-TR")}`
+                      : "Kurum Sınavı"}
+                  </p>
+                </div>
+                <div className="rounded-lg border border-indigo-100 bg-white/90 px-3 py-2 dark:border-slate-800 dark:bg-slate-900/80">
+                  <p className="text-[11px] font-medium text-slate-500 dark:text-slate-400">
+                    Sözleşmeli 4/B Tabanı
+                  </p>
+                  <p className="mt-0.5 text-sm font-bold text-indigo-700 tabular-nums dark:text-indigo-300">
+                    {gecmisPuan.sozlesmeliMin.toLocaleString("tr-TR")}
+                  </p>
+                </div>
+                <div className="rounded-lg border border-indigo-100 bg-white/90 px-3 py-2 dark:border-slate-800 dark:bg-slate-900/80">
+                  <p className="text-[11px] font-medium text-slate-500 dark:text-slate-400">
+                    Mülakat Çağrı Barajı
+                  </p>
+                  <p className="mt-0.5 text-sm font-bold text-slate-900 tabular-nums dark:text-slate-100">
+                    {gecmisPuan.mulakatMin !== null
+                      ? gecmisPuan.mulakatMin.toLocaleString("tr-TR")
+                      : "Mülakatsız / Belirtilmemiş"}
+                  </p>
+                </div>
+              </div>
+
+              <p className="mt-2.5 text-xs leading-relaxed text-slate-600 dark:text-slate-300">
+                {gecmisPuan.not}
+              </p>
+            </section>
+          )}
+
           <section>
             <h4 className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
               Ayrıştırılan İlan Özeti

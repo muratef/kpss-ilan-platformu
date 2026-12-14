@@ -30,12 +30,12 @@ export default async function HomePage() {
                   KPSS İlan Eşleştirme Platformu
                 </h1>
                 <span className="inline-flex items-center rounded-full bg-indigo-50 px-2.5 py-0.5 text-[11px] font-semibold text-indigo-700 ring-1 ring-indigo-200/70 dark:bg-indigo-500/15 dark:text-indigo-300 dark:ring-indigo-400/30">
-                  {kaynak === "supabase" ? "Canlı Supabase" : "Örnek Veri • SBB"}
+                  {kaynak === "supabase" ? "Canlı Supabase" : "Yerel Veri • 3 Kaynak"}
                 </span>
               </div>
               <p className="mt-1 max-w-2xl text-sm text-slate-600 dark:text-slate-400">
-                kamuilan.sbb.gov.tr üzerindeki güncel alımlardan yalnızca KPSS (P3, P93, P94 vb.)
-                şartı içeren ilanları profilinize göre eşleştirin.
+                Kariyer Kapısı, Resmî Gazete ve SBB Kamu İlan üzerindeki güncel alımlardan yalnızca
+                KPSS (P3, P93, P94 vb.) şartı içeren ilanları profilinize göre eşleştirin.
               </p>
             </div>
           </div>
@@ -67,12 +67,21 @@ export default async function HomePage() {
             </a>{" "}
             ve{" "}
             <a
-              href="https://kariyerkapisi.cbiko.gov.tr/"
+              href="https://kariyerkapisi.gov.tr/"
               target="_blank"
               rel="noopener noreferrer"
               className="font-medium text-indigo-600 underline hover:text-indigo-700 dark:text-indigo-400 dark:hover:text-indigo-300"
             >
               Kariyer Kapısı
+            </a>{" "}
+            ve{" "}
+            <a
+              href="https://www.resmigazete.gov.tr/"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="font-medium text-indigo-600 underline hover:text-indigo-700 dark:text-indigo-400 dark:hover:text-indigo-300"
+            >
+              Resmî Gazete
             </a>{" "}
             üzerindeki resmî ilan metni esas alınmalıdır.
           </p>

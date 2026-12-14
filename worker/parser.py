@@ -127,6 +127,22 @@ _EXPLICIT_DATE_RE = re.compile(
     r"\b(\d{1,2})[./](\d{1,2})[./](20\d{2})\b"
 )
 
+_DEADLINE_CONTEXT_PATTERNS: tuple[re.Pattern[str], ...] = (
+    re.compile(
+        r"(?:son\s+başvuru|son\s+müracaat|bitiş\s+tarihi|tarihine\s+kadar|kadar\s+yapılabilecek)[^\n]{0,60}?(\d{1,2})[./](\d{1,2})[./](20\d{2})"
+    ),
+    re.compile(
+        r"(\d{1,2})[./](\d{1,2})[./](20\d{2})\s*(?:tarihine\s+kadar|mesai\s+bitimine\s+kadar|saat\s+\d{1,2}[:.]\d{2})"
+    ),
+    re.compile(
+        r"(\d{1,2})[./](\d{1,2})[./](20\d{2})\s*[-–]\s*(\d{1,2})[./](\d{1,2})[./](20\d{2})"
+    ),
+)
+
+_DEADLINE_MONTH_TEXT_RE = re.compile(
+    r"(\d{1,2})\s+(ocak|şubat|mart|nisan|mayıs|haziran|temmuz|ağustos|eylül|ekim|kasım|aralık)\s+(20\d{2})\s*(?:tarihine\s+kadar|mesai\s+bitimine|saat\s+\d)"
+)
+
 _TABAN_PUAN_PATTERNS: tuple[re.Pattern[str], ...] = (
     re.compile(
         r"(?:en\s+az|asgari|taban|baraj|minimum)[^\d\n]{0,45}(\d{2,3}(?:[.,]\d{1,2})?)\s*(?:\([^)]+\))?\s*(?:ve\s+üzeri|puan|kpss)"
@@ -193,6 +209,49 @@ def parse_deadline_from_card(
         return date(year, month, day).isoformat()
     except ValueError:
         return None
+
+
+def extract_deadline_from_text(
+    text: str,
+    reference_date: date | None = None,
+) -> str | None:
+    """Resmî Gazete gibi kart tarihi olmayan PDF metinlerinden son başvuru tarihini çıkarır."""
+    if not text:
+        return None
+
+    ref = reference_date or date.today()
+    lowered = tr_lower(text)
+    candidates: list[date] = []
+
+    for pat in _DEADLINE_CONTEXT_PATTERNS:
+        for match in pat.finditer(lowered):
+            groups = match.groups()
+            day, month, year = int(groups[-3]), int(groups[-2]), int(groups[-1])
+            try:
+                dt = date(year, month, day)
+            except ValueError:
+                continue
+            if ref.year - 1 <= dt.year <= ref.year + 2:
+                candidates.append(dt)
+
+    for match in _DEADLINE_MONTH_TEXT_RE.finditer(lowered):
+        day = int(match.group(1))
+        month = TURKISH_MONTHS.get(match.group(2))
+        year = int(match.group(3))
+        if not month:
+            continue
+        try:
+            dt = date(year, month, day)
+        except ValueError:
+            continue
+        if ref.year - 1 <= dt.year <= ref.year + 2:
+            candidates.append(dt)
+
+    if not candidates:
+        return None
+    future = [d for d in candidates if d >= ref]
+    chosen = min(future) if future else max(candidates)
+    return chosen.isoformat()
 
 
 def extract_puan_turleri(text: str) -> str | None:
@@ -401,6 +460,7 @@ def build_ilan_record(
     ham_metin: str,
     son_basvuru_tarihi: str | None = None,
     olusturulma_tarihi: str | None = None,
+    kaynak: str = "SBB Kamu İlan",
 ) -> dict[str, object]:
     """Supabase `ilanlar` tablo şemasıyla uyumlu tekil ilan sözlüğü oluşturur."""
     clean_kurum = normalize_whitespace(kurum_adi)
@@ -408,11 +468,16 @@ def build_ilan_record(
     clean_metin = mask_personal_data(normalize_whitespace(ham_metin))
 
     fields = parse_rule_based_fields(clean_kurum, clean_baslik, clean_metin)
-    deadline = son_basvuru_tarihi or parse_deadline_from_card(date_range_text)
+    deadline = (
+        son_basvuru_tarihi
+        or parse_deadline_from_card(date_range_text)
+        or extract_deadline_from_text(clean_metin)
+    )
     ilan_hash = compute_ilan_hash(clean_kurum, clean_baslik, deadline)
 
     return {
         "ilan_hash": ilan_hash,
+        "kaynak": kaynak,
         "kurum_adi": clean_kurum,
         "baslik": clean_baslik,
         "kadro_unvani": fields["kadro_unvani"],

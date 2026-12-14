@@ -1,4 +1,5 @@
-﻿# Yeni KPSS ilanlarını tarar ve sonucu worker/logs/guncelle.log dosyasına kaydeder.
+﻿# Kariyer Kapısı + Resmî Gazete + SBB Kamu İlan kaynaklarından yeni KPSS ilanlarını tarar
+# ve sonucu worker/logs/guncelle.log dosyasına kaydeder.
 $ErrorActionPreference = "Continue"
 [Console]::OutputEncoding = [System.Text.Encoding]::UTF8
 
@@ -9,7 +10,7 @@ $LogFile = Join-Path $LogDir "guncelle.log"
 New-Item -ItemType Directory -Path $LogDir -Force | Out-Null
 
 $Timestamp = Get-Date -Format "yyyy-MM-dd HH:mm:ss"
-Add-Content -Path $LogFile -Encoding UTF8 -Value "`n=== [$Timestamp] KPSS İlan Güncellemesi Başladı ==="
+Add-Content -Path $LogFile -Encoding UTF8 -Value "`n=== [$Timestamp] Çoklu Kaynak KPSS İlan Güncellemesi Başladı (Kariyer Kapısı + Resmî Gazete + SBB) ==="
 
 Set-Location $WorkerDir
 
