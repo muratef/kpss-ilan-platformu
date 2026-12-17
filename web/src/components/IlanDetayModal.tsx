@@ -302,6 +302,43 @@ export default function IlanDetayModal({
               <p className="mt-2.5 text-xs leading-relaxed text-slate-600 dark:text-slate-300">
                 {gecmisPuan.not}
               </p>
+
+              {/* Görsel 50-100 Puan Karşılaştırma Çubuğu */}
+              <div className="mt-3">
+                <div className="relative h-3 w-full rounded-full bg-[#DFECE5] dark:bg-[#14201B]">
+                  <div
+                    className="absolute top-0 h-full rounded-full bg-[#4C8C79]/80"
+                    style={{
+                      left: `${((Math.min(100, Math.max(50, gecmisPuan.sozlesmeliMin)) - 50) / 50) * 100}%`,
+                      width: `${Math.max(
+                        6,
+                        ((Math.min(100, Math.max(50, gecmisPuan.osymMax ?? gecmisPuan.sozlesmeliMin + 10)) -
+                          Math.min(100, Math.max(50, gecmisPuan.sozlesmeliMin))) /
+                          50) *
+                          100
+                      )}%`,
+                    }}
+                  />
+                  {adayPuani !== null && (
+                    <div
+                      className="absolute -top-0.5 h-4 w-1.5 -translate-x-1/2 rounded-full bg-[#C86432] ring-2 ring-white dark:ring-[#1B2B25]"
+                      style={{
+                        left: `${((Math.min(100, Math.max(50, adayPuani)) - 50) / 50) * 100}%`,
+                      }}
+                      title={`Senin KPSS puanın: ${adayPuani}`}
+                    />
+                  )}
+                </div>
+                <div className="mt-1 flex justify-between text-[10px] font-medium text-[#6C665B] tabular-nums dark:text-[#8E9A94]">
+                  <span>50</span>
+                  <span>
+                    {adayPuani !== null
+                      ? `Senin puanın: ${adayPuani.toLocaleString("tr-TR")} (turuncu çizgi)`
+                      : "Geçmiş atama bandı (50–100)"}
+                  </span>
+                  <span>100</span>
+                </div>
+              </div>
             </section>
           )}
 
@@ -346,26 +383,39 @@ export default function IlanDetayModal({
           <section className="mt-6">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <h4 className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-                İlan Tam Metni
+                İlan Kısa Özeti (Bilgilendirme)
               </h4>
-              <span className="inline-flex items-center gap-1.5 text-xs text-slate-500 dark:text-slate-400">
-                <span className="inline-block h-2.5 w-2.5 rounded-sm bg-amber-200 ring-1 ring-amber-300 dark:bg-amber-400/30 dark:ring-amber-400/50" />
-                KPSS, puan, yaş, başvuru, sertifika ve belge ifadeleri vurgulanmıştır
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-[#E7F2EC] px-2.5 py-0.5 text-[11px] font-semibold text-[#1D5C4B] dark:bg-[#1D5C4B]/25 dark:text-[#7AD1B5]">
+                Hukuki Güvenli Mod · KVKK Maskeli
               </span>
             </div>
 
-            <div className="custom-scrollbar mt-3 max-h-[46vh] space-y-3 overflow-y-auto rounded-xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-950 sm:p-5">
+            <div className="custom-scrollbar mt-3 max-h-[36vh] space-y-3 overflow-y-auto rounded-xl border border-[#E5DDD0] bg-[#FAF7F1] p-4 dark:border-[#262E2A] dark:bg-[#141917] sm:p-5">
               {paragraflar.length > 0 ? (
                 paragraflar.map((paragraf, index) => (
-                  <p key={index} className="text-sm leading-7 text-slate-700 dark:text-slate-300">
+                  <p key={index} className="text-sm leading-7 text-[#3A433E] dark:text-[#D5CFC3]">
                     <HighlightedText text={paragraf} />
                   </p>
                 ))
               ) : (
                 <p className="text-sm text-slate-500 dark:text-slate-400">
-                  İlan tam metni bulunamadı.
+                  Kısa özet bulunamadı; resmî ilan belgesini aşağıdaki bağlantıdan inceleyebilirsiniz.
                 </p>
               )}
+
+              <div className="rounded-xl border border-[#CFE0D7] bg-[#EFF6F2] p-3 text-xs text-[#2B4A3E] dark:border-[#284238] dark:bg-[#1B2B25] dark:text-[#B9DDD0]">
+                Telif ve KVKK güvenliği gereği yalnızca kısa özet sunulur. Tüm başvuru şartları,
+                özel nitelikler ve resmî belge için{" "}
+                <a
+                  href={resmiPortalUrl(ilan)}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="font-bold underline"
+                >
+                  {resmiPortalEtiketi(ilan)} ↗
+                </a>{" "}
+                sayfasını açınız.
+              </div>
             </div>
           </section>
         </div>

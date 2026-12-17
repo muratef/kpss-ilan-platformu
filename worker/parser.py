@@ -429,6 +429,11 @@ def parse_rule_based_fields(
 
 
 _TCKN_RE = re.compile(r"(?<!\d)[1-9]\d{10}(?!\d)")
+_PHONE_RE = re.compile(
+    r"(?<!\d)(?:\+90\s*|0\s*)?(?:\(?\s*[2-5]\d{2}\s*\)?[\s.-]*\d{3}[\s.-]*\d{2}[\s.-]*\d{2})(?!\d)"
+)
+_EMAIL_RE = re.compile(r"\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b")
+LEGAL_SAFE_SUMMARY_MAX_CHARS = 550
 
 
 def compute_ilan_hash(
@@ -446,10 +451,25 @@ def compute_ilan_hash(
 
 
 def mask_personal_data(text: str) -> str:
-    """KVKK güvenliği için metinde geçebilecek 11 haneli kimlik benzeri numaraları maskeler."""
+    """KVKK güvenliği için T.C. kimlik, telefon ve e-posta bilgilerini maskeler."""
     if not text:
         return ""
-    return _TCKN_RE.sub("[GİZLİ]", text)
+    masked = _TCKN_RE.sub("[GİZLİ]", text)
+    masked = _EMAIL_RE.sub("[E-POSTA GİZLİ]", masked)
+    masked = _PHONE_RE.sub("[TEL GİZLİ]", masked)
+    return masked
+
+
+def build_legal_safe_summary(clean_metin: str, max_chars: int = LEGAL_SAFE_SUMMARY_MAX_CHARS) -> str:
+    """Hukuki En Güvenli Mod: Tam ilan metnini kopyalamak yerine kısa bilgilendirme özeti üretir."""
+    if not clean_metin:
+        return ""
+    # Fazla satır sonlarını sadeleştirip okunaklı tek akış özeti çıkar
+    compact = re.sub(r"\s+", " ", clean_metin).strip()
+    if len(compact) <= max_chars:
+        return compact
+    cut = compact[:max_chars].rsplit(" ", 1)[0].rstrip(" ,;:-")
+    return f"{cut}…"
 
 
 def build_ilan_record(
@@ -462,11 +482,12 @@ def build_ilan_record(
     olusturulma_tarihi: str | None = None,
     kaynak: str = "SBB Kamu İlan",
 ) -> dict[str, object]:
-    """Supabase `ilanlar` tablo şemasıyla uyumlu tekil ilan sözlüğü oluşturur."""
+    """Supabase `ilanlar` tablo şemasıyla uyumlu, Hukuki En Güvenli Mod tekil ilan sözlüğü oluşturur."""
     clean_kurum = normalize_whitespace(kurum_adi)
     clean_baslik = normalize_whitespace(baslik)
     clean_metin = mask_personal_data(normalize_whitespace(ham_metin))
 
+    # Yapılandırılmış alanlar tam metinden çıkarılır, veritabanına yalnızca kısa özet yazılır
     fields = parse_rule_based_fields(clean_kurum, clean_baslik, clean_metin)
     deadline = (
         son_basvuru_tarihi
@@ -474,6 +495,7 @@ def build_ilan_record(
         or extract_deadline_from_text(clean_metin)
     )
     ilan_hash = compute_ilan_hash(clean_kurum, clean_baslik, deadline)
+    safe_summary = build_legal_safe_summary(clean_metin)
 
     return {
         "ilan_hash": ilan_hash,
@@ -489,7 +511,7 @@ def build_ilan_record(
         "sehir": fields["sehir"],
         "son_basvuru_tarihi": deadline,
         "kaynak_url": kaynak_url,
-        "ham_metin": clean_metin,
+        "ham_metin": safe_summary,
         "olusturulma_tarihi": olusturulma_tarihi
         or datetime.now(timezone.utc).isoformat(),
     }

@@ -285,6 +285,20 @@ export interface PuanKiyasSonucu {
   etiket: string;
 }
 
+export interface GecmisArsivOgesi extends GecmisPuanReferansi {
+  id: string;
+  egitim: "Ortaöğretim" | "Ön Lisans" | "Lisans" | "Tümü";
+}
+
+/** Karşılaştırma sayfası için tüm geçmiş ÖSYM / 4B kadro arşivini döndürür. */
+export function tumGecmisPuanArsivi(): GecmisArsivOgesi[] {
+  return GECMIS_ARSIV.map((item, idx) => ({
+    id: `kadro-${idx + 1}`,
+    egitim: item.egitim ?? "Tümü",
+    ...item.veri,
+  }));
+}
+
 /** Adayın KPSS puanını geçmiş 4/B ve ÖSYM taban puanıyla kıyaslar. */
 export function gecmisPuanKiyasla(
   adayPuani: number | null,

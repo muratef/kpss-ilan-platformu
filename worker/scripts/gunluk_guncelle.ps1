@@ -24,7 +24,10 @@ if (-not (Test-Path $UvPath)) {
     exit 1
 }
 
-& $UvPath run python main.py 2>&1 | Tee-Object -FilePath $LogFile -Append | Out-Null
+& $UvPath run python main.py --rg-days 3 2>&1 | ForEach-Object {
+    $line = "$_"
+    Add-Content -Path $LogFile -Encoding UTF8 -Value $line
+}
 $ExitCode = $LASTEXITCODE
 $EndTime = Get-Date -Format "yyyy-MM-dd HH:mm:ss"
 Add-Content -Path $LogFile -Encoding UTF8 -Value "=== [$EndTime] Tamamlandı (Çıkış Kodu: $ExitCode) ==="

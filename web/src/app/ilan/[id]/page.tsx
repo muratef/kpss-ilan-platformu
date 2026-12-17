@@ -255,23 +255,42 @@ export default async function IlanDetayPage({
           </dl>
         </section>
 
-        {/* Tam Metin */}
-        <section className="rounded-2xl border border-slate-200/90 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900">
-          <h2 className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-            İlan Tam Metni
-          </h2>
+        {/* Kısa Özet (Hukuki En Güvenli Mod) */}
+        <section className="rounded-2xl border border-[#E5DDD0] bg-[#FFFDF9] p-6 shadow-xs dark:border-[#262E2A] dark:bg-[#191F1C]">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h2 className="text-xs font-bold uppercase tracking-wider text-[#6C665B] dark:text-[#96A29B]">
+              İlan Kısa Özeti (Bilgilendirme)
+            </h2>
+            <span className="rounded-full bg-[#E7F2EC] px-2.5 py-0.5 text-[11px] font-semibold text-[#1D5C4B] dark:bg-[#1D5C4B]/25 dark:text-[#7AD1B5]">
+              Hukuki Güvenli Mod · KVKK Maskeli
+            </span>
+          </div>
           <div className="mt-4 space-y-3">
             {paragraflar.length > 0 ? (
               paragraflar.map((p, idx) => (
-                <p key={idx} className="text-sm leading-7 text-slate-700 dark:text-slate-300">
+                <p key={idx} className="text-sm leading-7 text-[#3A433E] dark:text-[#D5CFC3]">
                   <HighlightedParagraph text={p} />
                 </p>
               ))
             ) : (
-              <p className="text-sm text-slate-500 dark:text-slate-400">
-                İlan tam metni bulunamadı.
+              <p className="text-sm text-[#6C665B] dark:text-[#96A29B]">
+                Kısa özet bulunamadı; resmî ilan belgesini kaynaktan açabilirsiniz.
               </p>
             )}
+          </div>
+          <div className="mt-5 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#CFE0D7] bg-[#EFF6F2] p-4 dark:border-[#284238] dark:bg-[#1B2B25]">
+            <p className="text-xs leading-relaxed text-[#2B4A3E] dark:text-[#B9DDD0]">
+              Telif ve KVKK güvenliği gereği yalnızca kısa özet sunulmaktadır. İlanın tam metni ve
+              resmî başvuru ekranı için doğrudan resmî kaynağı ziyaret ediniz.
+            </p>
+            <a
+              href={portalUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="shrink-0 rounded-xl bg-[#1D5C4B] px-4 py-2 text-xs font-semibold text-[#FAF6EE] transition hover:bg-[#164A3C]"
+            >
+              Resmî İlan Metnini Aç ↗
+            </a>
           </div>
         </section>
       </main>

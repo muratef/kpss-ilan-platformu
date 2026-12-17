@@ -304,75 +304,75 @@ export default function IlanFiltre({ ilanlar, kaynak, hata, initialBugun }: Prop
 
   return (
     <div className="space-y-6">
-      {/* Üst Özet İstatistik Şeridi (Sıcak Krem & Çam Yeşili Tonlar) */}
-      <section aria-label="İlan özet istatistikleri" className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-        <div className="flex items-center gap-4 rounded-2xl border border-[#E5DDD0] bg-[#FFFDF9] p-4 shadow-xs dark:border-[#262E2A] dark:bg-[#191F1C]">
-          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#E7F2EC] text-[#1D5C4B] ring-1 ring-[#CEE3D7] dark:bg-[#1D5C4B]/25 dark:text-[#66C3A6] dark:ring-[#2C6E5A]/40">
-            <svg className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8}>
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                d="M19.5 14.25v-2.625a3.375 3.375 0 0 0-3.375-3.375h-1.5A1.125 1.125 0 0 1 13.5 7.125v-1.5a3.375 3.375 0 0 0-3.375-3.375H8.25m0 12.75h7.5m-7.5 3H12M10.5 2.25H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 0 0-9-9Z"
-              />
-            </svg>
-          </div>
-          <div>
+      {/* Üst Kompakt Özet İstatistik Şeridi */}
+      <section aria-label="İlan özet istatistikleri" className="grid grid-cols-1 gap-2.5 sm:grid-cols-3">
+        <div className="flex items-center justify-between gap-2.5 rounded-xl border border-[#E5DDD0] bg-[#FFFDF9] px-3.5 py-2 shadow-xs dark:border-[#262E2A] dark:bg-[#191F1C]">
+          <div className="flex items-center gap-2.5">
+            <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-[#E7F2EC] text-[#1D5C4B] ring-1 ring-[#CEE3D7] dark:bg-[#1D5C4B]/25 dark:text-[#66C3A6] dark:ring-[#2C6E5A]/40">
+              <svg className="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}>
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  d="M19.5 14.25v-2.625a3.375 3.375 0 0 0-3.375-3.375h-1.5A1.125 1.125 0 0 1 13.5 7.125v-1.5a3.375 3.375 0 0 0-3.375-3.375H8.25m0 12.75h7.5m-7.5 3H12M10.5 2.25H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 0 0-9-9Z"
+                />
+              </svg>
+            </div>
             <p className="text-xs font-medium text-[#6C665B] dark:text-[#9AA59F]">
               Toplam Aktif İlan
             </p>
-            <p
-              data-testid="stat-toplam-aktif"
-              className="mt-0.5 text-2xl font-extrabold tracking-tight text-[#1E2421] tabular-nums dark:text-[#F2EDE4]"
-            >
-              {ozet.toplamAktif}
-            </p>
           </div>
+          <p
+            data-testid="stat-toplam-aktif"
+            className="text-base font-extrabold tracking-tight text-[#1E2421] tabular-nums dark:text-[#F2EDE4]"
+          >
+            {ozet.toplamAktif}
+          </p>
         </div>
 
-        <div className="flex items-center gap-4 rounded-2xl border border-[#E5DDD0] bg-[#FFFDF9] p-4 shadow-xs dark:border-[#262E2A] dark:bg-[#191F1C]">
-          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#E1EFE7] text-[#17523E] ring-1 ring-[#C3DFCF] dark:bg-emerald-500/20 dark:text-emerald-300 dark:ring-emerald-400/30">
-            <svg className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8}>
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                d="M9 12.75 11.25 15 15 9.75M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z"
-              />
-            </svg>
-          </div>
-          <div>
+        <div className="flex items-center justify-between gap-2.5 rounded-xl border border-[#E5DDD0] bg-[#FFFDF9] px-3.5 py-2 shadow-xs dark:border-[#262E2A] dark:bg-[#191F1C]">
+          <div className="flex items-center gap-2.5">
+            <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-[#E1EFE7] text-[#17523E] ring-1 ring-[#C3DFCF] dark:bg-emerald-500/20 dark:text-emerald-300 dark:ring-emerald-400/30">
+              <svg className="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}>
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  d="M9 12.75 11.25 15 15 9.75M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z"
+                />
+              </svg>
+            </div>
             <p className="text-xs font-medium text-[#6C665B] dark:text-[#9AA59F]">
-              Profiline Uyan İlan
-            </p>
-            <p
-              data-testid="stat-profile-uyan"
-              className="mt-0.5 text-2xl font-extrabold tracking-tight text-[#1D5C4B] tabular-nums dark:text-[#5DC2A2]"
-            >
-              {ozet.profileUyan}
+              Profiline Uyan
             </p>
           </div>
+          <p
+            data-testid="stat-profile-uyan"
+            className="text-base font-extrabold tracking-tight text-[#1D5C4B] tabular-nums dark:text-[#5DC2A2]"
+          >
+            {ozet.profileUyan}
+          </p>
         </div>
 
-        <div className="flex items-center gap-4 rounded-2xl border border-[#E5DDD0] bg-[#FFFDF9] p-4 shadow-xs dark:border-[#262E2A] dark:bg-[#191F1C]">
-          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#FBECE2] text-[#B85725] ring-1 ring-[#F1D2BE] dark:bg-[#C86432]/20 dark:text-[#F2A46D] dark:ring-[#C86432]/35">
-            <svg className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8}>
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                d="M12 6v6h4.5m4.5 0a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z"
-              />
-            </svg>
-          </div>
-          <div>
+        <div className="flex items-center justify-between gap-2.5 rounded-xl border border-[#E5DDD0] bg-[#FFFDF9] px-3.5 py-2 shadow-xs dark:border-[#262E2A] dark:bg-[#191F1C]">
+          <div className="flex items-center gap-2.5">
+            <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-[#FBECE2] text-[#B85725] ring-1 ring-[#F1D2BE] dark:bg-[#C86432]/20 dark:text-[#F2A46D] dark:ring-[#C86432]/35">
+              <svg className="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}>
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  d="M12 6v6h4.5m4.5 0a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z"
+                />
+              </svg>
+            </div>
             <p className="text-xs font-medium text-[#6C665B] dark:text-[#9AA59F]">
-              Son 3 Günü Kalan (Acil)
-            </p>
-            <p
-              data-testid="stat-acil-ilan"
-              className="mt-0.5 text-2xl font-extrabold tracking-tight text-[#B85725] tabular-nums dark:text-[#F2A46D]"
-            >
-              {ozet.acilIlan}
+              Son 3 Gün (Acil)
             </p>
           </div>
+          <p
+            data-testid="stat-acil-ilan"
+            className="text-base font-extrabold tracking-tight text-[#B85725] tabular-nums dark:text-[#F2A46D]"
+          >
+            {ozet.acilIlan}
+          </p>
         </div>
       </section>
 
@@ -773,7 +773,7 @@ export default function IlanFiltre({ ilanlar, kaynak, hata, initialBugun }: Prop
               </button>
             </div>
           ) : (
-            <ul className="grid min-w-0 gap-4 xl:grid-cols-2">
+            <ul className="flex min-w-0 flex-col gap-3.5">
               {sonuclar.map(({ ilan, eslestirme, gecmisPuan }) => {
                 const anahtar = ilanAnahtari(ilan);
                 const portalUrl = resmiPortalUrl(ilan);
@@ -785,25 +785,25 @@ export default function IlanFiltre({ ilanlar, kaynak, hata, initialBugun }: Prop
                   <li
                     key={anahtar}
                     data-testid="ilan-karti"
-                    className={`flex min-w-0 flex-col justify-between rounded-2xl border border-[#E5DDD0] bg-[#FFFDF9] p-5 shadow-xs transition hover:-translate-y-0.5 hover:border-[#C5B9A5] hover:shadow-md dark:border-[#262E2A] dark:bg-[#191F1C] dark:hover:border-[#394740] ${DURUM_KART_KENAR[eslestirme.durum]}`}
+                    className={`flex min-w-0 flex-col gap-4 rounded-2xl border border-[#E5DDD0] bg-[#FFFDF9] p-5 shadow-xs transition hover:border-[#C5B9A5] hover:shadow-md dark:border-[#262E2A] dark:bg-[#191F1C] dark:hover:border-[#394740] ${DURUM_KART_KENAR[eslestirme.durum]}`}
                   >
                     <div className="min-w-0">
-                      {/* Katman 1: Kurum + Tek Durum Rozeti + Favori */}
-                      <div className="flex items-start justify-between gap-2.5">
-                        <p className="min-w-0 truncate text-[11px] font-bold uppercase tracking-wider text-[#1D5C4B] dark:text-[#66C3A6]">
+                      {/* Satır 1: Kurum + Durum Rozeti + Favori */}
+                      <div className="flex items-start justify-between gap-3">
+                        <p className="min-w-0 truncate text-xs font-bold uppercase tracking-wider text-[#1D5C4B] dark:text-[#66C3A6]">
                           {ilan.kurum_adi}
                         </p>
 
-                        <div className="flex shrink-0 items-center gap-1.5">
+                        <div className="flex shrink-0 items-center gap-2">
                           {eslestirme.durum !== "notr" && (
                             <span
                               data-testid={`uyum-rozet-${eslestirme.durum}`}
-                              className={`rounded-full px-2.5 py-0.5 text-[11px] font-bold ring-1 ${DURUM_ROZET[eslestirme.durum]}`}
+                              className={`rounded-full px-3 py-1 text-xs font-bold ring-1 ${DURUM_ROZET[eslestirme.durum]}`}
                             >
                               {eslestirme.durum === "uygun"
                                 ? "✓ Uygun"
                                 : eslestirme.durum === "kontrol"
-                                  ? "! Kontrol"
+                                  ? "! Kontrol Et"
                                   : "✕ Uymadı"}
                             </span>
                           )}
@@ -821,7 +821,7 @@ export default function IlanFiltre({ ilanlar, kaynak, hata, initialBugun }: Prop
                             }`}
                           >
                             <svg
-                              className={`h-4 w-4 ${isFavori ? "fill-current" : "fill-none"}`}
+                              className={`h-5 w-5 ${isFavori ? "fill-current" : "fill-none"}`}
                               viewBox="0 0 24 24"
                               stroke="currentColor"
                               strokeWidth={2}
@@ -836,26 +836,26 @@ export default function IlanFiltre({ ilanlar, kaynak, hata, initialBugun }: Prop
                         </div>
                       </div>
 
-                      {/* Katman 2: Temiz Başlık (max 2 satır) + 3 Sade Bilgi Çipi */}
-                      <h3 className="mt-1.5 line-clamp-2 text-[15px] font-bold leading-snug text-[#1E2421] dark:text-[#F2EDE4]">
+                      {/* Satır 2: İlan Başlığı + Bilgi Çipleri */}
+                      <h3 className="mt-1.5 text-lg font-bold leading-snug text-[#1E2421] dark:text-[#F2EDE4]">
                         {ilan.kadro_unvani ?? ilan.baslik}
                       </h3>
 
-                      <div className="mt-3 flex flex-wrap items-center gap-1.5">
+                      <div className="mt-3 flex flex-wrap items-center gap-2">
                         {ilan.egitim_duzeyi && (
-                          <span className="rounded-lg bg-[#F1EAE0] px-2.5 py-1 text-xs font-semibold text-[#3C4640] dark:bg-[#232B27] dark:text-[#D5CFC3]">
+                          <span className="rounded-lg bg-[#F1EAE0] px-3 py-1 text-xs font-semibold text-[#3C4640] dark:bg-[#232B27] dark:text-[#D5CFC3]">
                             {ilan.egitim_duzeyi}
                           </span>
                         )}
 
                         {kodlar.length > 0 && (
-                          <span className="rounded-lg bg-[#E7F2EC] px-2.5 py-1 text-xs font-semibold text-[#1D5C4B] dark:bg-[#1D5C4B]/25 dark:text-[#7AD1B5]">
-                            {kodlar.slice(0, 2).join(", ")}
-                            {kodlar.length > 2 ? ` +${kodlar.length - 2}` : ""}
+                          <span className="rounded-lg bg-[#E7F2EC] px-3 py-1 text-xs font-semibold text-[#1D5C4B] dark:bg-[#1D5C4B]/25 dark:text-[#7AD1B5]">
+                            {kodlar.slice(0, 3).join(", ")}
+                            {kodlar.length > 3 ? ` +${kodlar.length - 3}` : ""}
                           </span>
                         )}
 
-                        <span className="rounded-lg bg-[#F6EFE4] px-2.5 py-1 text-xs font-medium text-[#5A544A] dark:bg-[#202824] dark:text-[#A9B5AF]">
+                        <span className="rounded-lg bg-[#F6EFE4] px-3 py-1 text-xs font-medium text-[#5A544A] dark:bg-[#202824] dark:text-[#A9B5AF]">
                           {ilan.taban_puan !== null
                             ? `Taban: ${ilan.taban_puan.toLocaleString("tr-TR")}`
                             : gecmisPuan
@@ -864,10 +864,9 @@ export default function IlanFiltre({ ilanlar, kaynak, hata, initialBugun }: Prop
                         </span>
                       </div>
 
-                      {/* Yalnızca profil aktifken 1 satırlık kısa neden */}
                       {eslestirme.durum !== "notr" && (
                         <p
-                          className={`mt-2.5 truncate text-xs font-medium ${
+                          className={`mt-2.5 text-sm font-medium ${
                             eslestirme.durum === "uygun"
                               ? "text-[#1D5C4B] dark:text-[#66C3A6]"
                               : eslestirme.durum === "kontrol"
@@ -880,17 +879,17 @@ export default function IlanFiltre({ ilanlar, kaynak, hata, initialBugun }: Prop
                       )}
                     </div>
 
-                    {/* Katman 3: Alt Meta Bilgisi + 2 Net Buton */}
-                    <div className="mt-4 border-t border-[#EFE8DC] pt-3.5 dark:border-[#242D28]">
-                      <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[#6E675C] dark:text-[#96A29B]">
-                        <span className="truncate font-medium">
+                    {/* Satır 3: Alt Meta Bilgisi + Daha Büyük Net Butonlar */}
+                    <div className="flex flex-col gap-3 border-t border-[#EFE8DC] pt-3.5 dark:border-[#242D28] sm:flex-row sm:items-center sm:justify-between">
+                      <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-[#6E675C] dark:text-[#96A29B]">
+                        <span className="font-medium">
                           {ilan.sehir ?? "Çeşitli İller"} · {ilan.kaynak}
                         </span>
-                        <span className="shrink-0 tabular-nums">
-                          {formatTarih(ilan.son_basvuru_tarihi)}
+                        <span className="tabular-nums">
+                          Son: {formatTarih(ilan.son_basvuru_tarihi)}
                           {kalan !== null && (
                             <span
-                              className={`ml-1.5 rounded-md px-1.5 py-0.5 text-[11px] font-bold ${
+                              className={`ml-2 rounded-md px-2 py-0.5 text-xs font-bold ${
                                 kalan < 0
                                   ? "bg-[#FCEAE8] text-[#A2352C] dark:bg-rose-500/20 dark:text-rose-300"
                                   : kalan <= 3
@@ -898,17 +897,17 @@ export default function IlanFiltre({ ilanlar, kaynak, hata, initialBugun }: Prop
                                     : "bg-[#F2EBE0] text-[#5C564C] dark:bg-[#232B27] dark:text-[#B5C0BA]"
                               }`}
                             >
-                              {kalan < 0 ? "Doldu" : kalan === 0 ? "Son Gün!" : `${kalan}g`}
+                              {kalan < 0 ? "Doldu" : kalan === 0 ? "Son Gün!" : `${kalan} gün`}
                             </span>
                           )}
                         </span>
                       </div>
 
-                      <div className="mt-3 flex items-center gap-2">
+                      <div className="flex shrink-0 items-center gap-2">
                         <button
                           type="button"
                           onClick={() => setSeciliIlan(ilan)}
-                          className="flex-1 rounded-xl bg-[#1D5C4B] px-3 py-2 text-xs font-semibold text-[#FAF6EE] transition hover:bg-[#164A3C] dark:bg-[#24735D] dark:hover:bg-[#2C8A70]"
+                          className="rounded-xl bg-[#1D5C4B] px-5 py-2.5 text-sm font-semibold text-[#FAF6EE] transition hover:bg-[#164A3C] dark:bg-[#24735D] dark:hover:bg-[#2C8A70]"
                         >
                           İncele
                         </button>
@@ -916,7 +915,7 @@ export default function IlanFiltre({ ilanlar, kaynak, hata, initialBugun }: Prop
                           href={portalUrl}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="inline-flex flex-1 items-center justify-center gap-1 rounded-xl border border-[#DDD3C3] bg-[#FAF7F1] px-3 py-2 text-xs font-semibold text-[#3A433E] transition hover:border-[#C5B9A5] hover:bg-[#F1EAE0] dark:border-[#2E3833] dark:bg-[#202824] dark:text-[#DFD8CC] dark:hover:bg-[#28322D]"
+                          className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-[#DDD3C3] bg-[#FAF7F1] px-4 py-2.5 text-sm font-semibold text-[#3A433E] transition hover:border-[#C5B9A5] hover:bg-[#F1EAE0] dark:border-[#2E3833] dark:bg-[#202824] dark:text-[#DFD8CC] dark:hover:bg-[#28322D]"
                         >
                           {resmiPortalEtiketi(ilan)}
                           <span aria-hidden="true">↗</span>
@@ -926,7 +925,7 @@ export default function IlanFiltre({ ilanlar, kaynak, hata, initialBugun }: Prop
                           onClick={() => linkKopyala(ilan)}
                           title="Paylaşılabilir linki kopyala"
                           aria-label="Paylaşılabilir ilan linkini kopyala"
-                          className={`shrink-0 rounded-xl border px-2.5 py-2 text-xs font-semibold transition ${
+                          className={`shrink-0 rounded-xl border px-3 py-2.5 text-sm font-semibold transition ${
                             kopyalananId === ilan.id
                               ? "border-[#BBDCC9] bg-[#E3F2EA] text-[#17523E] dark:border-emerald-500/40 dark:bg-emerald-500/20 dark:text-emerald-300"
                               : "border-[#DDD3C3] bg-[#FAF7F1] text-[#665F54] hover:bg-[#F1EAE0] dark:border-[#2E3833] dark:bg-[#202824] dark:text-[#B2BDB7] dark:hover:bg-[#28322D]"
@@ -935,7 +934,7 @@ export default function IlanFiltre({ ilanlar, kaynak, hata, initialBugun }: Prop
                           {kopyalananId === ilan.id ? (
                             "✓"
                           ) : (
-                            <svg className="h-3.5 w-3.5" viewBox="0 0 20 20" fill="currentColor">
+                            <svg className="h-4 w-4" viewBox="0 0 20 20" fill="currentColor">
                               <path d="M13 4.5a2.5 2.5 0 1 1 .702 1.737L6.97 9.604a2.518 2.518 0 0 1 0 .792l6.733 3.367a2.5 2.5 0 1 1-.671 1.341l-6.733-3.367a2.5 2.5 0 1 1 0-3.475l6.733-3.366A2.52 2.52 0 0 1 13 4.5Z" />
                             </svg>
                           )}
@@ -944,9 +943,9 @@ export default function IlanFiltre({ ilanlar, kaynak, hata, initialBugun }: Prop
                           href={`/ilan/${encodeURIComponent(ilan.id)}`}
                           title="İlanın kendi sayfasını aç"
                           aria-label="İlanın kendi sayfasını aç"
-                          className="shrink-0 rounded-xl border border-[#DDD3C3] bg-[#FAF7F1] px-2.5 py-2 text-xs font-semibold text-[#665F54] transition hover:bg-[#F1EAE0] dark:border-[#2E3833] dark:bg-[#202824] dark:text-[#B2BDB7] dark:hover:bg-[#28322D]"
+                          className="shrink-0 rounded-xl border border-[#DDD3C3] bg-[#FAF7F1] px-3 py-2.5 text-sm font-semibold text-[#665F54] transition hover:bg-[#F1EAE0] dark:border-[#2E3833] dark:bg-[#202824] dark:text-[#B2BDB7] dark:hover:bg-[#28322D]"
                         >
-                          <svg className="h-3.5 w-3.5" viewBox="0 0 20 20" fill="currentColor">
+                          <svg className="h-4 w-4" viewBox="0 0 20 20" fill="currentColor">
                             <path
                               fillRule="evenodd"
                               d="M5.22 14.78a.75.75 0 0 0 1.06 0l7.22-7.22v5.69a.75.75 0 0 0 1.5 0v-7.5a.75.75 0 0 0-.75-.75h-7.5a.75.75 0 0 0 0 1.5h5.69l-7.22 7.22a.75.75 0 0 0 0 1.06Z"
